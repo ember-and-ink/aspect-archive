@@ -22,7 +22,9 @@
       // so we fetch only the misses (a lorebook is one saucepan request PER
       // chapter — the slow part — and creators reuse "standard" lorebooks across
       // many characters). A failed/unreachable check just fetches everything.
-      const allIds = SaucepanClient.lorebookIds();
+      ExportStatus.show("Listing lorebooks…");
+      const lorebookList = await SaucepanClient.fetchLorebookList(id);
+      const allIds = SaucepanClient.lorebookIds(lorebookList);
       let cached = [];
       let missing = allIds;
       if (allIds.length) {
@@ -36,6 +38,7 @@
       }
 
       const export_ = await SaucepanClient.fetchExport(id, {
+        lorebookList,
         lorebookIds: missing,
         cachedLorebookIds: cached,
         onProgress: (p) => {

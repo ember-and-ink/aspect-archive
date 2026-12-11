@@ -1,5 +1,5 @@
 "use strict";
-// Test-only loader for userscript/src_jai/*.js modules.
+// Test-only loader for userscript/src_jai/*.js (and src_saucepan/*.js) modules.
 //
 // The modules aren't real CommonJS/ESM -- they're plain source fragments
 // authored to be concatenated inside one IIFE (see
@@ -19,10 +19,13 @@ const path = require("node:path");
 const vm = require("node:vm");
 
 const SRC_DIR = path.join(__dirname, "..", "..", "src_jai");
+const SAUCEPAN_SRC_DIR = path.join(__dirname, "..", "..", "src_saucepan");
 
-function loadModules(names, exposeNames, globals = {}) {
+// `srcDir` defaults to the JanitorAI sources; pass SAUCEPAN_SRC_DIR for the
+// saucepan bridge's.
+function loadModules(names, exposeNames, globals = {}, srcDir = SRC_DIR) {
   const body = names
-    .map((name) => fs.readFileSync(path.join(SRC_DIR, name), "utf8").replace(/\n$/, ""))
+    .map((name) => fs.readFileSync(path.join(srcDir, name), "utf8").replace(/\n$/, ""))
     .join("\n\n");
   const epilogue = exposeNames
     .map(
@@ -47,4 +50,4 @@ function plain(value) {
   return JSON.parse(JSON.stringify(value));
 }
 
-module.exports = { loadModules, plain, SRC_DIR };
+module.exports = { loadModules, plain, SRC_DIR, SAUCEPAN_SRC_DIR };
