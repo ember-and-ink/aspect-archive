@@ -16,6 +16,7 @@ import json
 import os
 
 import httpx
+import pytest
 from Crypto.Cipher import AES
 from Crypto.Util import Counter
 
@@ -152,14 +153,19 @@ def test_extract_images_empty_folder_yields_nothing():
         assert mega.extract_images(client, FOLDER_URL) == []
 
 
-def test_extract_images_api_error_is_caught_not_raised():
-    """One failing folder must not sink a card's media run."""
+def test_extract_images_api_error_raises_with_its_code():
+    """A failed listing must not read as an empty folder: `[]` is recorded as
+    "reached, held nothing" and settles the card. The bare `-9` (not `[-9]`)
+    is MEGA's real answer for a taken-down folder, captured 2026-12-11."""
 
     def handler(request: httpx.Request) -> httpx.Response:
-        return httpx.Response(200, json=[-9])
+        return httpx.Response(200, json=-9)
 
-    with httpx.Client(transport=_mega_transport(handler)) as client:
-        assert mega.extract_images(client, FOLDER_URL) == []
+    with httpx.Client(transport=_mega_transport(handler)) as client, pytest.raises(mega.MegaApiError) as err:
+        mega.extract_images(client, FOLDER_URL)
+
+    assert err.value.code == -9
+    assert str(err.value) == "MEGA API error -9"
 
 
 def test_extract_images_invalid_url_yields_nothing():

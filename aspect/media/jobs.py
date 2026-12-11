@@ -299,6 +299,8 @@ class JobStore:
         # this appends belongs to *this card* -- so record the deltas, not the
         # running totals.
         saved_before, skipped_before, errors_before = job.saved, job.skipped, job.errors
+        source_of = {item["url"]: item["source"] for item in items if item.get("source")}
+        unsettled: set[str] = set()
         manifest = media_manifest.load_manifest(gallery_dir)
         if ledger is None:
             ledger = media_manifest.load_dead_ledger()
@@ -327,6 +329,8 @@ class JobStore:
                     job.skipped += 1
                 else:
                     job.errors += 1
+                    if outcome.url in source_of:
+                        unsettled.add(source_of[outcome.url])
                 # A batch counts cards, not URLs, so its `done` is advanced by
                 # `_run_batch` instead.
                 if job.scope == "card":
@@ -347,6 +351,17 @@ class JobStore:
             job.state = "cancelled"
 
         for record in sources or []:
+            if record["key"] in unsettled:
+                # An album with an image this run failed to fetch (and didn't
+                # settle as dead) is not done. Recording nothing -- and dropping
+                # any `done` an earlier run left -- keeps the card due on the
+                # next Localize all, exactly as a failed embedded URL already
+                # is. An ordinary failure is bounded by the dead ledger (four
+                # strikes and the image is skipped as dead, which settles the
+                # album); a 429/509 never strikes, so that card stays due until
+                # the host serves it -- one listing per Localize all.
+                media_manifest.forget_source(manifest, record["key"])
+                continue
             media_manifest.record_source(
                 manifest,
                 record["key"],

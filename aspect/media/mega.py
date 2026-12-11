@@ -26,7 +26,6 @@ from __future__ import annotations
 
 import base64
 import json
-import logging
 import random
 from dataclasses import dataclass
 from urllib.parse import parse_qs
@@ -38,8 +37,6 @@ from Crypto.Util import Counter
 
 from aspect.media import guard as media_guard
 
-logger = logging.getLogger("aspect.media.mega")
-
 MEGA_API = "https://g.api.mega.co.nz/cs"
 
 _IMAGE_EXTENSIONS = {"jpg", "jpeg", "png", "gif", "webp", "bmp", "svg", "avif"}
@@ -48,8 +45,18 @@ _IMAGE_EXTENSIONS = {"jpg", "jpeg", "png", "gif", "webp", "bmp", "svg", "avif"}
 MAX_FILES = 100
 
 
+# MEGA's API error codes that mean the object is gone rather than unreachable.
+# -9 (ENOENT) is what a taken-down public folder answers, observed 2026-12-11
+# on six folders whose files had earlier failed with 509s. Kept to the one
+# code seen in the wild: anything else stays transient, which costs a retry,
+# where a wrong guess here would settle a live folder as gone.
+GONE_CODES = frozenset({-9})
+
+
 class MegaApiError(Exception):
-    pass
+    def __init__(self, message: str, code: int | None = None) -> None:
+        super().__init__(message)
+        self.code = code
 
 
 @dataclass(frozen=True)
@@ -195,13 +202,17 @@ def _mega_url(folder_id: str) -> str:
 
 
 def _mega_result(response: httpx.Response) -> list:
-    """The API answers a bare negative int in place of the result list on error."""
+    """The API answers a bare negative int (`-9`, not `[-9]`) in place of the
+    result list on a request-level error; a per-command error comes back as an
+    int inside the list instead. Both carry the code."""
     response.raise_for_status()
     result = response.json()
+    if isinstance(result, int):
+        raise MegaApiError(f"MEGA API error {result}", result)
     if not isinstance(result, list) or not result:
         raise MegaApiError("MEGA API: empty response")
     if isinstance(result[0], int):
-        raise MegaApiError(f"MEGA API error {result[0]}")
+        raise MegaApiError(f"MEGA API error {result[0]}", result[0])
     return result
 
 
@@ -228,9 +239,13 @@ async def _get_download_url(client: httpx.AsyncClient, folder_id: str, handle: s
 
 def extract_images(client: httpx.Client, folder_url: str) -> list[MegaImage]:
     """Everything a MEGA folder link resolves to: list it, walk the key
-    hierarchy, decrypt each file's name, keep the images. One failing folder
-    must not sink a card's media run, so every MEGA-specific failure is
-    caught and logged rather than raised."""
+    hierarchy, decrypt each file's name, keep the images.
+
+    A failed listing raises (`httpx.HTTPError` or `MegaApiError`) rather than
+    returning `[]`: an empty list is recorded as a folder that was reached and
+    held nothing, which settles the card for good. `extractors.resolve_gallery_url`
+    is where a failure is sorted into gone and unreachable, and where one bad
+    folder is kept from sinking the rest of a card's run."""
     parsed = parse_folder_url(folder_url)
     if parsed is None:
         return []
@@ -238,11 +253,7 @@ def extract_images(client: httpx.Client, folder_url: str) -> list[MegaImage]:
     if len(master_key) != 16:
         return []
 
-    try:
-        result = _mega_api_sync(client, folder_id, [{"a": "f", "c": 1, "r": 1}])
-    except (httpx.HTTPError, MegaApiError, ValueError) as exc:
-        logger.warning("mega folder %s: list failed: %s", folder_id, exc)
-        return []
+    result = _mega_api_sync(client, folder_id, [{"a": "f", "c": 1, "r": 1}])
 
     nodes = (result[0] or {}).get("f") or []
     if not nodes:

@@ -1,0 +1,386 @@
+{
+ "breadcrumbs": [
+  {
+   "name": "Gens",
+   "path": "",
+   "public_path": "",
+   "url": "/gens"
+  },
+  {
+   "name": "Asuka Morikawa",
+   "path": "Asuka Morikawa",
+   "public_path": "asuka-morikawa",
+   "url": "/gens/asuka-morikawa"
+  }
+ ],
+ "files": [
+  {
+   "file_url": "/gens/file/Asuka%20Morikawa/01b57ca971ec48ab7e0443f4df9868e8.jpg",
+   "modified": 1795609961.9528334,
+   "name": "01b57ca971ec48ab7e0443f4df9868e8.jpg",
+   "path": "Asuka Morikawa/01b57ca971ec48ab7e0443f4df9868e8.jpg",
+   "public_path": "asuka-morikawa/01b57ca971ec48ab7e0443f4df9868e8.jpg",
+   "size": 1790488,
+   "thumbnail_url": "/gens/thumb/static/906e01a1594cb8cdc91aa65513ba73e037b94a3319fdeef9abd6f017aed91d88-1795609961952833500-1790488.jpg",
+   "type": "JPEG image",
+   "url": "/gens/asuka-morikawa/01b57ca971ec48ab7e0443f4df9868e8.jpg"
+  },
+  {
+   "file_url": "/gens/file/Asuka%20Morikawa/04745bc0eaa3b7af5d8b196aca23d3e8.jpg",
+   "modified": 1795609979.0258608,
+   "name": "04745bc0eaa3b7af5d8b196aca23d3e8.jpg",
+   "path": "Asuka Morikawa/04745bc0eaa3b7af5d8b196aca23d3e8.jpg",
+   "public_path": "asuka-morikawa/04745bc0eaa3b7af5d8b196aca23d3e8.jpg",
+   "size": 1745060,
+   "thumbnail_url": "/gens/thumb/static/fcac793ea992170403c5151c8db81b8190f3be1b48bb7d8be54d4f6ab22237a5-1795609979025860900-1745060.jpg",
+   "type": "JPEG image",
+   "url": "/gens/asuka-morikawa/04745bc0eaa3b7af5d8b196aca23d3e8.jpg"
+  },
+  {
+   "file_url": "/gens/file/Asuka%20Morikawa/093b17d022693082fed3b74ca3fc9c31.jpg",
+   "modified": 1795609975.5708356,
+   "name": "093b17d022693082fed3b74ca3fc9c31.jpg",
+   "path": "Asuka Morikawa/093b17d022693082fed3b74ca3fc9c31.jpg",
+   "public_path": "asuka-morikawa/093b17d022693082fed3b74ca3fc9c31.jpg",
+   "size": 2141519,
+   "thumbnail_url": "/gens/thumb/static/0d67ac930f1a5df989d03623bb3ecd2318bd14cae339845fbf98d694c16c2e8f-1795609975570835600-2141519.jpg",
+   "type": "JPEG image",
+   "url": "/gens/asuka-morikawa/093b17d022693082fed3b74ca3fc9c31.jpg"
+  },
+  {
+   "file_url": "/gens/file/Asuka%20Morikawa/17d584e1b60d144d67dcb16fd11c49bd.jpg",
+   "modified": 1795609973.04643,
+   "name": "17d584e1b60d144d67dcb16fd11c49bd.jpg",
+   "path": "Asuka Morikawa/17d584e1b60d144d67dcb16fd11c49bd.jpg",
+   "public_path": "asuka-morikawa/17d584e1b60d144d67dcb16fd11c49bd.jpg",
+   "size": 1865795,
+   "thumbnail_url": "/gens/thumb/static/22bb431b1b0a5110bb3247f25ac88c5607173ab7f5f6397def7be44b8af05aa5-1795609973046430200-1865795.jpg",
+   "type": "JPEG image",
+   "url": "/gens/asuka-morikawa/17d584e1b60d144d67dcb16fd11c49bd.jpg"
+  },
+  {
+   "file_url": "/gens/file/Asuka%20Morikawa/1c59e88250b233d73bd0d9e583733847.jpg",
+   "modified": 1795609986.1541626,
+   "name": "1c59e88250b233d73bd0d9e583733847.jpg",
+   "path": "Asuka Morikawa/1c59e88250b233d73bd0d9e583733847.jpg",
+   "public_path": "asuka-morikawa/1c59e88250b233d73bd0d9e583733847.jpg",
+   "size": 1884859,
+   "thumbnail_url": "/gens/thumb/static/9d39196c08f2773a3f1c1567f5dc34279c3637640c37fa07d171cc87b60370a8-1795609986154162700-1884859.jpg",
+   "type": "JPEG image",
+   "url": "/gens/asuka-morikawa/1c59e88250b233d73bd0d9e583733847.jpg"
+  },
+  {
+   "file_url": "/gens/file/Asuka%20Morikawa/206109b6c4d028986d608b0fa59fc020.jpg",
+   "modified": 1795609954.271619,
+   "name": "206109b6c4d028986d608b0fa59fc020.jpg",
+   "path": "Asuka Morikawa/206109b6c4d028986d608b0fa59fc020.jpg",
+   "public_path": "asuka-morikawa/206109b6c4d028986d608b0fa59fc020.jpg",
+   "size": 1904331,
+   "thumbnail_url": "/gens/thumb/static/61a4b655b28d7cfbe1ff2471010c57d76ed883330e1c2350cd1bffc77acbd7f1-1795609954271619200-1904331.jpg",
+   "type": "JPEG image",
+   "url": "/gens/asuka-morikawa/206109b6c4d028986d608b0fa59fc020.jpg"
+  },
+  {
+   "file_url": "/gens/file/Asuka%20Morikawa/21ff839756491439d4e10ab5da7cb2c1.jpg",
+   "modified": 1795609987.4662662,
+   "name": "21ff839756491439d4e10ab5da7cb2c1.jpg",
+   "path": "Asuka Morikawa/21ff839756491439d4e10ab5da7cb2c1.jpg",
+   "public_path": "asuka-morikawa/21ff839756491439d4e10ab5da7cb2c1.jpg",
+   "size": 1509127,
+   "thumbnail_url": "/gens/thumb/static/c59e73fdf16512ab521155b411eee29016bc8a040f5ce7705652016438ca40f1-1795609987466266100-1509127.jpg",
+   "type": "JPEG image",
+   "url": "/gens/asuka-morikawa/21ff839756491439d4e10ab5da7cb2c1.jpg"
+  },
+  {
+   "file_url": "/gens/file/Asuka%20Morikawa/2f338767a7c7252815eef25d1c70d132.jpg",
+   "modified": 1795609959.8107204,
+   "name": "2f338767a7c7252815eef25d1c70d132.jpg",
+   "path": "Asuka Morikawa/2f338767a7c7252815eef25d1c70d132.jpg",
+   "public_path": "asuka-morikawa/2f338767a7c7252815eef25d1c70d132.jpg",
+   "size": 1895531,
+   "thumbnail_url": "/gens/thumb/static/0e17e0a65528f235d662bf615d8843e79e7eb82615de34bbf5dcd8dc2634e320-1795609959810720400-1895531.jpg",
+   "type": "JPEG image",
+   "url": "/gens/asuka-morikawa/2f338767a7c7252815eef25d1c70d132.jpg"
+  },
+  {
+   "file_url": "/gens/file/Asuka%20Morikawa/2fc3108349636cab2c819104b1acf1b1.jpg",
+   "modified": 1795609953.093158,
+   "name": "2fc3108349636cab2c819104b1acf1b1.jpg",
+   "path": "Asuka Morikawa/2fc3108349636cab2c819104b1acf1b1.jpg",
+   "public_path": "asuka-morikawa/2fc3108349636cab2c819104b1acf1b1.jpg",
+   "size": 1800632,
+   "thumbnail_url": "/gens/thumb/static/c5ba70ec3aac6b58b6e2b3d44a1fb234b181e4da3f675f3ec3ceffedd7c2239b-1795609953093158000-1800632.jpg",
+   "type": "JPEG image",
+   "url": "/gens/asuka-morikawa/2fc3108349636cab2c819104b1acf1b1.jpg"
+  },
+  {
+   "file_url": "/gens/file/Asuka%20Morikawa/436fcda68935712655dfa19412196622.jpg",
+   "modified": 1795609971.908569,
+   "name": "436fcda68935712655dfa19412196622.jpg",
+   "path": "Asuka Morikawa/436fcda68935712655dfa19412196622.jpg",
+   "public_path": "asuka-morikawa/436fcda68935712655dfa19412196622.jpg",
+   "size": 1707842,
+   "thumbnail_url": "/gens/thumb/static/80569d1a2f88f7a7c162a30ebc680754a4935a5ee141e6a58871ba8b4bdd8751-1795609971908569200-1707842.jpg",
+   "type": "JPEG image",
+   "url": "/gens/asuka-morikawa/436fcda68935712655dfa19412196622.jpg"
+  },
+  {
+   "file_url": "/gens/file/Asuka%20Morikawa/52c2092511445e128fe1c27172a4c0c4.jpg",
+   "modified": 1795609980.1646736,
+   "name": "52c2092511445e128fe1c27172a4c0c4.jpg",
+   "path": "Asuka Morikawa/52c2092511445e128fe1c27172a4c0c4.jpg",
+   "public_path": "asuka-morikawa/52c2092511445e128fe1c27172a4c0c4.jpg",
+   "size": 1777968,
+   "thumbnail_url": "/gens/thumb/static/6bafcfacda0e41103af106781c9a285a591b07bb8a1b66de169bf1b7fa8029e8-1795609980164673500-1777968.jpg",
+   "type": "JPEG image",
+   "url": "/gens/asuka-morikawa/52c2092511445e128fe1c27172a4c0c4.jpg"
+  },
+  {
+   "file_url": "/gens/file/Asuka%20Morikawa/53d01e07a2f6d1e821482473a2082985.jpg",
+   "modified": 1795609965.2691312,
+   "name": "53d01e07a2f6d1e821482473a2082985.jpg",
+   "path": "Asuka Morikawa/53d01e07a2f6d1e821482473a2082985.jpg",
+   "public_path": "asuka-morikawa/53d01e07a2f6d1e821482473a2082985.jpg",
+   "size": 1830365,
+   "thumbnail_url": "/gens/thumb/static/be89c481842a07cfa373f05103b2677a0e3a8200e738929e375282d4f99db79d-1795609965269131200-1830365.jpg",
+   "type": "JPEG image",
+   "url": "/gens/asuka-morikawa/53d01e07a2f6d1e821482473a2082985.jpg"
+  },
+  {
+   "file_url": "/gens/file/Asuka%20Morikawa/5a4fbf44ae79e11f88ea7bb9b95f10d4.jpg",
+   "modified": 1795609968.5722404,
+   "name": "5a4fbf44ae79e11f88ea7bb9b95f10d4.jpg",
+   "path": "Asuka Morikawa/5a4fbf44ae79e11f88ea7bb9b95f10d4.jpg",
+   "public_path": "asuka-morikawa/5a4fbf44ae79e11f88ea7bb9b95f10d4.jpg",
+   "size": 1699698,
+   "thumbnail_url": "/gens/thumb/static/1fca2b43579c364ec467105bf28d85c2185fe9b3db3577864bc1cef42b5c0d29-1795609968572240400-1699698.jpg",
+   "type": "JPEG image",
+   "url": "/gens/asuka-morikawa/5a4fbf44ae79e11f88ea7bb9b95f10d4.jpg"
+  },
+  {
+   "file_url": "/gens/file/Asuka%20Morikawa/5e4d4688335c80c309e3fa9862d9c756.jpg",
+   "modified": 1795609982.5527315,
+   "name": "5e4d4688335c80c309e3fa9862d9c756.jpg",
+   "path": "Asuka Morikawa/5e4d4688335c80c309e3fa9862d9c756.jpg",
+   "public_path": "asuka-morikawa/5e4d4688335c80c309e3fa9862d9c756.jpg",
+   "size": 2035234,
+   "thumbnail_url": "/gens/thumb/static/b8fcc262ccb653b3c464e8446c2e7844497c9b26fe893130cb594a20e177465b-1795609982552731600-2035234.jpg",
+   "type": "JPEG image",
+   "url": "/gens/asuka-morikawa/5e4d4688335c80c309e3fa9862d9c756.jpg"
+  },
+  {
+   "file_url": "/gens/file/Asuka%20Morikawa/5ea1ac21a976afd650d738ab4a912709.jpg",
+   "modified": 1795609956.5164382,
+   "name": "5ea1ac21a976afd650d738ab4a912709.jpg",
+   "path": "Asuka Morikawa/5ea1ac21a976afd650d738ab4a912709.jpg",
+   "public_path": "asuka-morikawa/5ea1ac21a976afd650d738ab4a912709.jpg",
+   "size": 1908439,
+   "thumbnail_url": "/gens/thumb/static/a410e2a1475b21ca49158edf8e20310ae8a80e4cf36f7c2d257a48ed061b55f4-1795609956516438200-1908439.jpg",
+   "type": "JPEG image",
+   "url": "/gens/asuka-morikawa/5ea1ac21a976afd650d738ab4a912709.jpg"
+  },
+  {
+   "file_url": "/gens/file/Asuka%20Morikawa/65f1b2c005791c957e41c1ba1c3ec4d2.jpg",
+   "modified": 1795609951.9596045,
+   "name": "65f1b2c005791c957e41c1ba1c3ec4d2.jpg",
+   "path": "Asuka Morikawa/65f1b2c005791c957e41c1ba1c3ec4d2.jpg",
+   "public_path": "asuka-morikawa/65f1b2c005791c957e41c1ba1c3ec4d2.jpg",
+   "size": 1810517,
+   "thumbnail_url": "/gens/thumb/static/1dbf507db0239fe56fc9511c9b2120405e71affbfa9114b50f8db3b729de1497-1795609951959604600-1810517.jpg",
+   "type": "JPEG image",
+   "url": "/gens/asuka-morikawa/65f1b2c005791c957e41c1ba1c3ec4d2.jpg"
+  },
+  {
+   "file_url": "/gens/file/Asuka%20Morikawa/78d42a7a63908ac2e77389ef21c2be8f.jpg",
+   "modified": 1795609974.218745,
+   "name": "78d42a7a63908ac2e77389ef21c2be8f.jpg",
+   "path": "Asuka Morikawa/78d42a7a63908ac2e77389ef21c2be8f.jpg",
+   "public_path": "asuka-morikawa/78d42a7a63908ac2e77389ef21c2be8f.jpg",
+   "size": 1966756,
+   "thumbnail_url": "/gens/thumb/static/713089ada4889169700e6172dbff2e73d1035816b3e9b76aa91da00fae4c017d-1795609974218745000-1966756.jpg",
+   "type": "JPEG image",
+   "url": "/gens/asuka-morikawa/78d42a7a63908ac2e77389ef21c2be8f.jpg"
+  },
+  {
+   "file_url": "/gens/file/Asuka%20Morikawa/7fdc89e4a075e20638a11e7683ab076f.jpg",
+   "modified": 1795609957.647058,
+   "name": "7fdc89e4a075e20638a11e7683ab076f.jpg",
+   "path": "Asuka Morikawa/7fdc89e4a075e20638a11e7683ab076f.jpg",
+   "public_path": "asuka-morikawa/7fdc89e4a075e20638a11e7683ab076f.jpg",
+   "size": 2068288,
+   "thumbnail_url": "/gens/thumb/static/e7f17bdc845d22e7da5fbfca28915ae9e179649c9884d77e1615788dd39fd4ba-1795609957647058000-2068288.jpg",
+   "type": "JPEG image",
+   "url": "/gens/asuka-morikawa/7fdc89e4a075e20638a11e7683ab076f.jpg"
+  },
+  {
+   "file_url": "/gens/file/Asuka%20Morikawa/a32706d5de4f74f120cac0fde628ff88.jpg",
+   "modified": 1795609983.6834953,
+   "name": "a32706d5de4f74f120cac0fde628ff88.jpg",
+   "path": "Asuka Morikawa/a32706d5de4f74f120cac0fde628ff88.jpg",
+   "public_path": "asuka-morikawa/a32706d5de4f74f120cac0fde628ff88.jpg",
+   "size": 1738069,
+   "thumbnail_url": "/gens/thumb/static/eaaa2b0e77cc26414be355ff6c0201e93120730cd80c0d111e05007eab2e78c3-1795609983683495300-1738069.jpg",
+   "type": "JPEG image",
+   "url": "/gens/asuka-morikawa/a32706d5de4f74f120cac0fde628ff88.jpg"
+  },
+  {
+   "file_url": "/gens/file/Asuka%20Morikawa/ab298e1d2fe851e60a1fa71f6c60841a.jpg",
+   "modified": 1795609955.404316,
+   "name": "ab298e1d2fe851e60a1fa71f6c60841a.jpg",
+   "path": "Asuka Morikawa/ab298e1d2fe851e60a1fa71f6c60841a.jpg",
+   "public_path": "asuka-morikawa/ab298e1d2fe851e60a1fa71f6c60841a.jpg",
+   "size": 1831187,
+   "thumbnail_url": "/gens/thumb/static/203067cb89a8c691a9dbe390ceeec43e6898630c32f69fa9e48c8cff34bdde73-1795609955404316000-1831187.jpg",
+   "type": "JPEG image",
+   "url": "/gens/asuka-morikawa/ab298e1d2fe851e60a1fa71f6c60841a.jpg"
+  },
+  {
+   "file_url": "/gens/file/Asuka%20Morikawa/ab475d2a97ad5ceaf096256a5dc0b415.jpg",
+   "modified": 1795609967.4312258,
+   "name": "ab475d2a97ad5ceaf096256a5dc0b415.jpg",
+   "path": "Asuka Morikawa/ab475d2a97ad5ceaf096256a5dc0b415.jpg",
+   "public_path": "asuka-morikawa/ab475d2a97ad5ceaf096256a5dc0b415.jpg",
+   "size": 1930333,
+   "thumbnail_url": "/gens/thumb/static/4f24bcaf659e12cb6bcaac8b78cb6b86f853975db90a9e82fdd04313248cce08-1795609967431225800-1930333.jpg",
+   "type": "JPEG image",
+   "url": "/gens/asuka-morikawa/ab475d2a97ad5ceaf096256a5dc0b415.jpg"
+  },
+  {
+   "file_url": "/gens/file/Asuka%20Morikawa/ac2fece7eec678fd361950881e8880a8.jpg",
+   "modified": 1795609984.828428,
+   "name": "ac2fece7eec678fd361950881e8880a8.jpg",
+   "path": "Asuka Morikawa/ac2fece7eec678fd361950881e8880a8.jpg",
+   "public_path": "asuka-morikawa/ac2fece7eec678fd361950881e8880a8.jpg",
+   "size": 1650242,
+   "thumbnail_url": "/gens/thumb/static/39a7d3f2fb1cf5bf37c06d8706ec77d3d18316c30e16b4b0b526293aa6c22951-1795609984828428100-1650242.jpg",
+   "type": "JPEG image",
+   "url": "/gens/asuka-morikawa/ac2fece7eec678fd361950881e8880a8.jpg"
+  },
+  {
+   "file_url": "/gens/file/Asuka%20Morikawa/b14f7f5f5ff4ef44248a9e3d4fc0e369.jpg",
+   "modified": 1795609977.8031402,
+   "name": "b14f7f5f5ff4ef44248a9e3d4fc0e369.jpg",
+   "path": "Asuka Morikawa/b14f7f5f5ff4ef44248a9e3d4fc0e369.jpg",
+   "public_path": "asuka-morikawa/b14f7f5f5ff4ef44248a9e3d4fc0e369.jpg",
+   "size": 1780230,
+   "thumbnail_url": "/gens/thumb/static/d3eec7359823ec0dccef71d1026fe20870cb54b74c77406781baa6cba712dbde-1795609977803140100-1780230.jpg",
+   "type": "JPEG image",
+   "url": "/gens/asuka-morikawa/b14f7f5f5ff4ef44248a9e3d4fc0e369.jpg"
+  },
+  {
+   "file_url": "/gens/file/Asuka%20Morikawa/b20866298558fde159a7d0205df943a2.jpg",
+   "modified": 1795609970.7741327,
+   "name": "b20866298558fde159a7d0205df943a2.jpg",
+   "path": "Asuka Morikawa/b20866298558fde159a7d0205df943a2.jpg",
+   "public_path": "asuka-morikawa/b20866298558fde159a7d0205df943a2.jpg",
+   "size": 1682076,
+   "thumbnail_url": "/gens/thumb/static/89922fbf59d1e7c1be8e4bdf3eda6b5627dcf230a1b51fda1734e18ac3b5fa9d-1795609970774132700-1682076.jpg",
+   "type": "JPEG image",
+   "url": "/gens/asuka-morikawa/b20866298558fde159a7d0205df943a2.jpg"
+  },
+  {
+   "file_url": "/gens/file/Asuka%20Morikawa/b413358a1a6033a2cb2487e673dff774.jpg",
+   "modified": 1795609981.299225,
+   "name": "b413358a1a6033a2cb2487e673dff774.jpg",
+   "path": "Asuka Morikawa/b413358a1a6033a2cb2487e673dff774.jpg",
+   "public_path": "asuka-morikawa/b413358a1a6033a2cb2487e673dff774.jpg",
+   "size": 2110344,
+   "thumbnail_url": "/gens/thumb/static/19077bedfde92039c18170581a05018bc0e1122666047d87f10273522816e67e-1795609981299225200-2110344.jpg",
+   "type": "JPEG image",
+   "url": "/gens/asuka-morikawa/b413358a1a6033a2cb2487e673dff774.jpg"
+  },
+  {
+   "file_url": "/gens/file/Asuka%20Morikawa/b75ddfd1e41d36d544f008856b49c6d9.jpg",
+   "modified": 1795609969.6273787,
+   "name": "b75ddfd1e41d36d544f008856b49c6d9.jpg",
+   "path": "Asuka Morikawa/b75ddfd1e41d36d544f008856b49c6d9.jpg",
+   "public_path": "asuka-morikawa/b75ddfd1e41d36d544f008856b49c6d9.jpg",
+   "size": 1431081,
+   "thumbnail_url": "/gens/thumb/static/cf03df38ab2f383f7e4aa9f7e232d77aee8eeebb148469d47d7432c5752b1456-1795609969627378800-1431081.jpg",
+   "type": "JPEG image",
+   "url": "/gens/asuka-morikawa/b75ddfd1e41d36d544f008856b49c6d9.jpg"
+  },
+  {
+   "file_url": "/gens/file/Asuka%20Morikawa/b977ed45a19070e83de0b7725887320f.jpg",
+   "modified": 1795609966.358946,
+   "name": "b977ed45a19070e83de0b7725887320f.jpg",
+   "path": "Asuka Morikawa/b977ed45a19070e83de0b7725887320f.jpg",
+   "public_path": "asuka-morikawa/b977ed45a19070e83de0b7725887320f.jpg",
+   "size": 1989642,
+   "thumbnail_url": "/gens/thumb/static/bf5bc9625e722911374a100d71c88b50c16bad1c15a2fee3b5779f0995d1f039-1795609966358946100-1989642.jpg",
+   "type": "JPEG image",
+   "url": "/gens/asuka-morikawa/b977ed45a19070e83de0b7725887320f.jpg"
+  },
+  {
+   "file_url": "/gens/file/Asuka%20Morikawa/d9fe169227b120bdd227225683681d7f.jpg",
+   "modified": 1795609976.7017524,
+   "name": "d9fe169227b120bdd227225683681d7f.jpg",
+   "path": "Asuka Morikawa/d9fe169227b120bdd227225683681d7f.jpg",
+   "public_path": "asuka-morikawa/d9fe169227b120bdd227225683681d7f.jpg",
+   "size": 1825683,
+   "thumbnail_url": "/gens/thumb/static/b5beac62c9a59413a293a8f71de76873121f51ba8e8bf35b57b927d3b16a880a-1795609976701752400-1825683.jpg",
+   "type": "JPEG image",
+   "url": "/gens/asuka-morikawa/d9fe169227b120bdd227225683681d7f.jpg"
+  },
+  {
+   "file_url": "/gens/file/Asuka%20Morikawa/de3a431762eeacb16961bc14124d8071.jpg",
+   "modified": 1795609964.186543,
+   "name": "de3a431762eeacb16961bc14124d8071.jpg",
+   "path": "Asuka Morikawa/de3a431762eeacb16961bc14124d8071.jpg",
+   "public_path": "asuka-morikawa/de3a431762eeacb16961bc14124d8071.jpg",
+   "size": 1886590,
+   "thumbnail_url": "/gens/thumb/static/d68fd08fa584f65eb78bfacf3f5cfeab8a831e772df385d2bb76f6124e542594-1795609964186542900-1886590.jpg",
+   "type": "JPEG image",
+   "url": "/gens/asuka-morikawa/de3a431762eeacb16961bc14124d8071.jpg"
+  },
+  {
+   "file_url": "/gens/file/Asuka%20Morikawa/ef420c850a22958b2f64e2216239a50e.jpg",
+   "modified": 1795609958.71585,
+   "name": "ef420c850a22958b2f64e2216239a50e.jpg",
+   "path": "Asuka Morikawa/ef420c850a22958b2f64e2216239a50e.jpg",
+   "public_path": "asuka-morikawa/ef420c850a22958b2f64e2216239a50e.jpg",
+   "size": 1938132,
+   "thumbnail_url": "/gens/thumb/static/bb9916278cab127e90f94799aac2e8181227f0adc3b8bc59a75406c0e2be0395-1795609958715850100-1938132.jpg",
+   "type": "JPEG image",
+   "url": "/gens/asuka-morikawa/ef420c850a22958b2f64e2216239a50e.jpg"
+  },
+  {
+   "file_url": "/gens/file/Asuka%20Morikawa/fb3af7260d83551a4ae18e5f315f77e8.jpg",
+   "modified": 1795609960.877383,
+   "name": "fb3af7260d83551a4ae18e5f315f77e8.jpg",
+   "path": "Asuka Morikawa/fb3af7260d83551a4ae18e5f315f77e8.jpg",
+   "public_path": "asuka-morikawa/fb3af7260d83551a4ae18e5f315f77e8.jpg",
+   "size": 1490798,
+   "thumbnail_url": "/gens/thumb/static/d6935880eb5b2645d4d8f63d31aaf8a1020d25a23d08cc21547774e8128275ab-1795609960877382900-1490798.jpg",
+   "type": "JPEG image",
+   "url": "/gens/asuka-morikawa/fb3af7260d83551a4ae18e5f315f77e8.jpg"
+  },
+  {
+   "file_url": "/gens/file/Asuka%20Morikawa/ffcc6a7f6817cbda8deecc05c2c07e26.jpg",
+   "modified": 1795609963.0291803,
+   "name": "ffcc6a7f6817cbda8deecc05c2c07e26.jpg",
+   "path": "Asuka Morikawa/ffcc6a7f6817cbda8deecc05c2c07e26.jpg",
+   "public_path": "asuka-morikawa/ffcc6a7f6817cbda8deecc05c2c07e26.jpg",
+   "size": 1906132,
+   "thumbnail_url": "/gens/thumb/static/20e7c25acc48c47d05b3c8495781c6cc1c604fb8b15033acb02997a84948e2b4-1795609963029180200-1906132.jpg",
+   "type": "JPEG image",
+   "url": "/gens/asuka-morikawa/ffcc6a7f6817cbda8deecc05c2c07e26.jpg"
+  }
+ ],
+ "folders": [
+  {
+   "modified": 1795643518.3787816,
+   "name": "NSFW",
+   "path": "Asuka Morikawa/NSFW",
+   "public_path": "asuka-morikawa/nsfw",
+   "thumbnail": "Asuka Morikawa/NSFW/019ac664bca4c7af154378d88b551600.jpg",
+   "thumbnail_url": "/gens/thumb/static/e1502f972724dfbd5b3d3967dc2d6098602fdc645ee7ff9b2e581bb59535683b-1795610011820012400-1726669.jpg",
+   "type": "Folder",
+   "url": "/gens/asuka-morikawa/nsfw"
+  }
+ ],
+ "parent": "Asuka Morikawa",
+ "path": "Asuka Morikawa",
+ "public_path": "asuka-morikawa",
+ "url": "/gens/asuka-morikawa"
+}

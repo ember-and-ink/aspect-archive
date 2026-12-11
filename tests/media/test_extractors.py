@@ -240,6 +240,94 @@ def test_a_gone_album_does_not_sink_the_rest():
     assert [i.url for i in images] == ["https://files.catbox.moe/ok.png"]
 
 
+_MEGA_FOLDER = "https://mega.nz/folder/OMNjkBoC#TdpAKJWbY7_MtGUiDQGHdQ"
+
+
+def test_a_taken_down_mega_folder_is_gone():
+    """MEGA answers a bare `-9` for a folder that no longer exists -- the real
+    response for six folders on four cards, 2026-12-11. Swallowed into `[]`,
+    each was recorded as a reached, empty folder."""
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json=-9)
+
+    with _client(handler) as client, pytest.raises(extractors.GalleryGone):
+        extractors.resolve_gallery_url(client, _MEGA_FOLDER)
+
+
+@pytest.mark.parametrize("response", [httpx.Response(200, json=-3), httpx.Response(503)])
+def test_any_other_mega_listing_failure_is_unreachable(response):
+    """-3 is MEGA's EAGAIN. Not gone, so the card must stay due."""
+    with _client(lambda request: response) as client:
+        assert extractors.resolve_gallery_url(client, _MEGA_FOLDER) is None
+
+
+# ---- dezea -----------------------------------------------------------------
+
+_DEZEA_FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "dezea"
+
+
+def _dezea_handler(requested: list[str]):
+    """Serves the real `/api/gens/...` captures; any other path gets the real
+    404 body."""
+    captures = {
+        "/api/gens/asuka-morikawa": "api_gens_asuka-morikawa.json",
+        "/api/gens/asuka-morikawa/nsfw": "api_gens_asuka-morikawa__nsfw.json",
+    }
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        requested.append(request.url.path)
+        name = captures.get(request.url.path)
+        if request.url.host != "dezea.cat" or name is None:
+            return httpx.Response(404, content=(_DEZEA_FIXTURES / "api_gens_not_found.json").read_bytes())
+        return httpx.Response(200, content=(_DEZEA_FIXTURES / name).read_bytes())
+
+    return handler
+
+
+@pytest.mark.parametrize(
+    ("url", "matches"),
+    [
+        ("https://dezea.cat/gens/asuka-morikawa", True),
+        ("https://dezea.cat/gens/sekhra/dhura", True),
+        ("https://dezea.cat/gens/sekhra/", True),
+        # The whole site, not one character's gallery.
+        ("https://dezea.cat/gens", False),
+        ("https://dezea.cat/publisher", False),
+        # Single images belong to the embedded phase.
+        ("https://dezea.cat/gens/file/Asuka%20Morikawa/01b57ca971ec48ab7e0443f4df9868e8.jpg", False),
+        ("https://dezea.cat/gens/thumb/static/906e01a1594cb8cdc91aa65513ba73e0.jpg", False),
+        ("https://dezea.cat/gens/asuka-morikawa/01b57ca971ec48ab7e0443f4df9868e8.jpg", False),
+    ],
+)
+def test_dezea_matches_gallery_folders_only(url, matches):
+    extractor = extractors.extractor_for(url)
+    assert (extractor is not None and extractor.id == "dezea") is matches
+
+
+def test_dezea_walks_subfolders_and_returns_full_size_files():
+    """Asuka's gallery is 32 images plus an NSFW subfolder of 23 -- the link
+    means both. `file_url` is the original (the 1,790,488-byte JPEG the
+    listing declares), not `thumbnail_url`."""
+    requested: list[str] = []
+    with _client(_dezea_handler(requested)) as client:
+        images = extractors.resolve_gallery_url(client, "https://dezea.cat/gens/asuka-morikawa")
+
+    assert images is not None
+    assert len(images) == 55
+    assert images[0] == extractors.GalleryImage(
+        "https://dezea.cat/gens/file/Asuka%20Morikawa/01b57ca971ec48ab7e0443f4df9868e8.jpg",
+        "01b57ca971ec48ab7e0443f4df9868e8.jpg",
+    )
+    assert any("/Asuka%20Morikawa/NSFW/" in image.url for image in images)
+    assert requested == ["/api/gens/asuka-morikawa", "/api/gens/asuka-morikawa/nsfw"]
+
+
+def test_a_removed_dezea_gallery_is_gone():
+    with _client(_dezea_handler([])) as client, pytest.raises(extractors.GalleryGone):
+        extractors.resolve_gallery_url(client, "https://dezea.cat/gens/does-not-exist-xyz")
+
+
 def test_mega_dispatches_through_fetch_not_parse():
     # extractor.fetch (not .parse) means resolve_gallery_urls must never call
     # _get_text on a mega.nz page -- listing goes through MEGA's API instead.

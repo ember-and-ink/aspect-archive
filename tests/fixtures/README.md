@@ -65,6 +65,16 @@ back the `task import` path.
   by the JanitorAI bridge (`Hana_d5fc6fe4.png` on the production archive). The DataCat
   path must reproduce it exactly.
 
+## `dezea/*.json`
+Real `GET https://dezea.cat/api/gens/<path>` responses, captured 2026-12-11 with no
+session. dezea is one creator's own gallery site, which replaced her MEGA folders (all 71
+answered `-9` that day). Primary fixtures for `extractors._fetch_dezea`.
+
+- `api_gens_asuka-morikawa.json` -- a gallery root: 32 `files` and one `folders` entry
+  (`NSFW`). Files carry `file_url` (the full-size original) beside `thumbnail_url`.
+- `api_gens_asuka-morikawa__nsfw.json` -- that subfolder: 23 files, no folders.
+- `api_gens_not_found.json` -- the body of a 404 for a path that doesn't exist.
+
 ## `chub/*.json`
 The base64-decoded `data` object embedded in a real Chub.ai PNG export (the `ccv3`
 chunk of an `import/*.png`, captured 2026-07-22), wrapped as `{"data": …}`. Primary

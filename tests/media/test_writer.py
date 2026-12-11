@@ -1333,7 +1333,7 @@ async def test_download_item_mega_api_error_is_a_skip_not_a_crash(gallery_dir, t
     pseudo_url = media_mega._build_pseudo_url("folderXYZ", "handle1", os.urandom(16), os.urandom(8), 10)
 
     def handler(request: httpx.Request) -> httpx.Response:
-        return httpx.Response(200, json=[-9])
+        return httpx.Response(200, json=-9)  # MEGA's real shape: a bare int
 
     manifest = media_manifest.empty_manifest()
     ledger: dict = {}
@@ -1355,7 +1355,49 @@ async def test_download_item_mega_api_error_is_a_skip_not_a_crash(gallery_dir, t
         )
 
     assert outcome.status == "error"
+    assert outcome.reason == "MEGA API error -9"
     assert list(gallery_dir.iterdir()) == []
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("status", [509, 429])
+async def test_download_item_quota_refusal_is_no_strike(gallery_dir, thumbnail_store, status):
+    """MEGA's 509 is its transfer quota for this IP, not a verdict on the file:
+    570 of 669 ledger entries on production were 509s, 197 of them from
+    folders that served fine when retried. A quota hit must leave no trace
+    that could add up to "dead"."""
+    from aspect.media import mega as media_mega
+
+    pseudo_url = media_mega._build_pseudo_url("folderXYZ", "handle1", os.urandom(16), os.urandom(8), 10)
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if "g.api.mega.co.nz" in str(request.url):
+            return httpx.Response(200, json=[{"g": "https://gfs1.userstorage.mega.co.nz/dl/handle1"}])
+        return httpx.Response(status)
+
+    manifest = media_manifest.empty_manifest()
+    ledger: dict = {}
+    index_state = media_writer.GalleryIndex.build(gallery_dir)
+
+    async with _client_for(handler) as client:
+        outcome = await media_writer.download_item(
+            client,
+            gallery_dir,
+            "gallery",
+            url=pseudo_url,
+            filename_hint="photo.png",
+            prefix="extgallery",
+            index=1,
+            index_state=index_state,
+            manifest=manifest,
+            ledger=ledger,
+            thumbnail_store=thumbnail_store,
+        )
+
+    assert outcome.status == "error"
+    assert outcome.reason == f"HTTP {status}"
+    assert ledger == {}
+    assert manifest["dead"] == {}
 
 
 # --------------------------------------------------------------------------

@@ -977,6 +977,80 @@ def test_broken_visits_only_cards_with_broken_entries(
     assert all(c["gallery_dir"].name == "Abbie_kzbYR2QbpncC" for c in stub_download_item)
 
 
+_MEGA_FOLDER = "https://mega.nz/folder/b8gSmDrT#dwSWv0XiDou68s8hrC64RQ"
+
+
+@pytest.fixture
+def one_mega_folder_per_card(monkeypatch):
+    """Every card links one MEGA folder of two images; `fail` holds the image
+    URLs whose download should come back as a transient error."""
+    monkeypatch.setattr(
+        v1_media.media_discovery, "collect_card_text_chunks", lambda data: ([f"gallery: {_MEGA_FOLDER}"], [])
+    )
+    monkeypatch.setattr(v1_media.media_discovery, "find_character_media_urls", lambda data: ([], []))
+    monkeypatch.setattr(
+        media_extractors,
+        "resolve_gallery_url",
+        lambda client_, url: [
+            media_extractors.GalleryImage("mega://b8gSmDrT/a", "a.png"),
+            media_extractors.GalleryImage("mega://b8gSmDrT/b", "b.png"),
+        ],
+    )
+    fail: set[str] = set()
+    calls: list[str] = []
+
+    async def fake(client_, gallery_dir, folder_name, *, url, manifest, index, **_):
+        calls.append(url)
+        if url in fail:
+            return media_writer.DownloadOutcome("error", url, reason="HTTP 509", permanent=False)
+        file_name = f"extgallery_{index}_x.webp"
+        media_manifest.record_saved(manifest, url, file_name, "deadbeef")
+        return media_writer.DownloadOutcome("saved", url, file=file_name, bytes=1)
+
+    monkeypatch.setattr(v1_media.media_writer, "download_item", fake)
+    return fail, calls
+
+
+def test_an_album_with_a_failed_image_stays_due_until_it_downloads(client, populated_archive, one_mega_folder_per_card):
+    """The production bug: a MEGA folder listed fine, its images hit the 509
+    transfer quota, and the folder was recorded `done` anyway -- so Localize
+    all skipped the card forever, with the images neither saved nor dead."""
+    fail, calls = one_mega_folder_per_card
+    gallery_dir = populated_archive["galleries"] / "Abbie_kzbYR2QbpncC"
+
+    fail.add("mega://b8gSmDrT/b")
+    first = _poll_job(client, _submit_batch(client))
+    assert first["cards_skipped"] == 0
+    assert _MEGA_FOLDER not in media_manifest.load_manifest(gallery_dir).get("sources", {})
+
+    fail.clear()
+    calls.clear()
+    second = _poll_job(client, _submit_batch(client))
+    assert second["cards_skipped"] == 0
+    assert "mega://b8gSmDrT/b" in calls
+    assert media_manifest.load_manifest(gallery_dir)["sources"][_MEGA_FOLDER]["st"] == media_manifest.SOURCE_DONE
+
+    third = _poll_job(client, _submit_batch(client))
+    assert third["cards_skipped"] == third["cards_total"]
+
+
+def test_a_failed_image_withdraws_an_albums_earlier_done(client, populated_archive, one_mega_folder_per_card):
+    """The four production cards already carry a `done` their images never
+    earned. Any run that still can't fetch one takes it back, so the card
+    rejoins Localize all instead of waiting on Rescan everything."""
+    fail, _calls = one_mega_folder_per_card
+    gallery_dir = populated_archive["galleries"] / "Abbie_kzbYR2QbpncC"
+    manifest = media_manifest.empty_manifest()
+    media_manifest.record_source(manifest, _MEGA_FOLDER, "mega", media_manifest.SOURCE_DONE, count=2)
+    media_manifest.save_manifest(gallery_dir, manifest)
+
+    fail.add("mega://b8gSmDrT/a")
+    resp = client.post("/api/v1/media/jobs", json={"card_id": "Abbie_0d162f5f.png", "discover": True})
+    _poll_job(client, resp.json()["job_id"])
+
+    assert _MEGA_FOLDER not in media_manifest.load_manifest(gallery_dir).get("sources", {})
+
+
 def test_broken_retries_only_dead_links_and_failed_albums(
     client, populated_archive, stub_download_item, stub_discovery, albums_on_every_card
 ):
