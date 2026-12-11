@@ -1,3 +1,4 @@
+import { useSearchParams } from 'react-router'
 import { Toggle } from '@/components/settings/controls'
 import {
   type Lorebook,
@@ -13,6 +14,37 @@ const SOURCE_LABEL: Record<Lorebook['source'], string> = {
 }
 
 /**
+ * The orderings. "Most used" is the server's own order. Name and Entries are
+ * there to put copies of the same book side by side -- clones go by another id
+ * but usually keep the title, or at least the size -- since this page does no
+ * de-duplication of its own.
+ */
+const SORTS = [
+  { key: 'used', label: 'Most used' },
+  { key: 'name', label: 'Name' },
+  { key: 'entries', label: 'Entries' },
+] as const
+type SortKey = (typeof SORTS)[number]['key']
+
+const byName = (a: Lorebook, b: Lorebook) => {
+  // Untitled books last, not first: they have nothing to group by.
+  if (!a.title !== !b.title) return a.title ? -1 : 1
+  return a.title.localeCompare(b.title, undefined, { sensitivity: 'base' })
+}
+
+function sorted(rows: Lorebook[], sort: SortKey): Lorebook[] {
+  if (sort === 'name')
+    return [...rows].sort(
+      (a, b) => byName(a, b) || b.entries_max - a.entries_max,
+    )
+  if (sort === 'entries')
+    return [...rows].sort(
+      (a, b) => b.entries_max - a.entries_max || byName(a, b),
+    )
+  return rows
+}
+
+/**
  * Lorebooks (`/lore`) -- every lorebook the archive's cards were built from,
  * each with a switch. A lorebook switched off is cut out of every card when it
  * is downloaded; the cards in the archive keep it.
@@ -24,8 +56,11 @@ const SOURCE_LABEL: Record<Lorebook['source'], string> = {
 export function LorebooksPage() {
   const list = useLorebooks()
   const setEnabled = useSetLorebookEnabled()
+  const [params, setParams] = useSearchParams()
+  const sort: SortKey =
+    SORTS.find((option) => option.key === params.get('sort'))?.key ?? 'used'
 
-  const rows = list.data?.lorebooks ?? []
+  const rows = sorted(list.data?.lorebooks ?? [], sort)
   const off = rows.filter((row) => !row.enabled).length
 
   const onToggle = (lorebook: Lorebook, enabled: boolean) =>
@@ -46,6 +81,30 @@ export function LorebooksPage() {
             are never changed
           </span>
           <div className="flex-1" />
+          <div
+            role="group"
+            aria-label="Sort lorebooks"
+            className="flex gap-[3px] rounded-full border border-line bg-raised p-[3px]"
+          >
+            {SORTS.map((option) => (
+              <button
+                key={option.key}
+                type="button"
+                aria-pressed={sort === option.key}
+                onClick={() =>
+                  setParams(option.key === 'used' ? {} : { sort: option.key }, {
+                    replace: true,
+                  })
+                }
+                className={cn(
+                  'rounded-full px-3 py-1 text-[12.5px] font-medium text-muted hover:text-text',
+                  sort === option.key && 'bg-text font-semibold text-[#121416]',
+                )}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
           {list.data && (
             <span className="text-[12.5px] whitespace-nowrap text-faint">
               {rows.length.toLocaleString()} lorebook

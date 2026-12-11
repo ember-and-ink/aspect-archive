@@ -99,4 +99,63 @@ describe('LorebooksPage', () => {
     )
     expect(screen.getAllByText('left out of downloads')).toHaveLength(2)
   })
+
+  it('sorts by name or entries so copies of a book sit together', async () => {
+    const copy = (
+      title: string,
+      entries: number,
+      cards: number,
+      id: string,
+    ) => ({
+      ...rows[0],
+      key: `jai:${id}`,
+      id,
+      title,
+      entries_min: entries,
+      entries_max: entries,
+      cards,
+      enabled: true,
+    })
+    // Server order: most used first.
+    const list = [
+      copy('Intimacy: Positions, Kinks & Demi-Humans', 130, 78, 'a'),
+      copy('Brookside Academy', 18, 41, 'b'),
+      copy('Intimacy: Positions, Kinks & Demi-Humans by @l7a', 132, 5, 'c'),
+      { ...rows[1], enabled: true },
+    ]
+    server.use(
+      http.get('*/api/v1/lorebooks', () =>
+        HttpResponse.json({ lorebooks: list, disabled: 0 }),
+      ),
+    )
+    renderApp(<LorebooksPage />, { route: '/lore' })
+    const titles = () =>
+      screen
+        .getAllByRole('switch')
+        .map((el) => el.getAttribute('aria-label')?.replace(/: (on|off)$/, ''))
+
+    await screen.findByText('Brookside Academy')
+    expect(titles()).toEqual([
+      'Intimacy: Positions, Kinks & Demi-Humans',
+      'Brookside Academy',
+      'Intimacy: Positions, Kinks & Demi-Humans by @l7a',
+      'Untitled lorebook',
+    ])
+
+    await userEvent.click(screen.getByRole('button', { name: 'Name' }))
+    expect(titles()).toEqual([
+      'Brookside Academy',
+      'Intimacy: Positions, Kinks & Demi-Humans',
+      'Intimacy: Positions, Kinks & Demi-Humans by @l7a',
+      'Untitled lorebook',
+    ])
+
+    await userEvent.click(screen.getByRole('button', { name: 'Entries' }))
+    expect(titles()).toEqual([
+      'Intimacy: Positions, Kinks & Demi-Humans by @l7a',
+      'Intimacy: Positions, Kinks & Demi-Humans',
+      'Untitled lorebook',
+      'Brookside Academy',
+    ])
+  })
 })
