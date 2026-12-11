@@ -263,6 +263,99 @@ describe('CharacterDetailPage', () => {
     expect(screen.getByText(/no expression sprites/i)).toBeInTheDocument()
   })
 
+  describe('the lorebook tab against what a download keeps', () => {
+    /** Three entries: Northlake's one kept, Intimacy's one switched off, and
+     *  one more of Northlake's the NSFW filter takes. */
+    const filtered = () =>
+      detailCard({
+        lore_entries: 3,
+        card: {
+          name: 'Abbie',
+          character_book: {
+            name: 'Abbie — JanitorAI lorebooks',
+            entries: [
+              { keys: ['tower'], content: 'tall and cold', id: 0 },
+              { keys: ['kiss'], content: 'intimacy', id: 0 },
+              { keys: ['orgasm'], content: 'explicit', id: 1 },
+            ],
+          },
+        },
+        lore_export: {
+          lorebooks: [
+            {
+              key: 'jai:northlake',
+              title: 'People of Northlake',
+              start: 0,
+              entry_count: 1,
+              enabled: true,
+            },
+            {
+              key: 'jai:intimacy',
+              title: 'Intimacy by @l7a',
+              start: 1,
+              entry_count: 1,
+              enabled: false,
+            },
+          ],
+          cut: [
+            { index: 1, reason: 'off', lorebook: 'jai:intimacy' },
+            { index: 2, reason: 'nsfw', lorebook: null },
+          ],
+        },
+      })
+
+    it('reds the tab total and shows only active entries by default', async () => {
+      const data = filtered()
+      server.use(detailHandler(data), listHandler([data]))
+      renderDetail('/characters/Abbie_0d162f5f.png?tab=lore')
+      await screen.findByRole('heading', { name: 'Abbie', level: 1 })
+
+      const count = within(
+        screen.getByRole('button', { name: /Lorebook/ }),
+      ).getByText('3')
+      expect(count).toHaveClass('text-bad')
+      expect(count).toHaveAttribute('title', '1 of 3 entries go into downloads')
+      expect(screen.getByText('1/3 entries active')).toBeInTheDocument()
+      expect(screen.getByText('tall and cold')).toBeInTheDocument()
+      expect(screen.queryByText('intimacy')).not.toBeInTheDocument()
+      expect(screen.queryByText('explicit')).not.toBeInTheDocument()
+    })
+
+    it('All shows the cut entries too, each saying why', async () => {
+      const data = filtered()
+      server.use(detailHandler(data), listHandler([data]))
+      renderDetail('/characters/Abbie_0d162f5f.png?tab=lore&sort=name')
+      await screen.findByRole('heading', { name: 'Abbie', level: 1 })
+
+      await userEvent.click(screen.getByRole('button', { name: 'All' }))
+      expect(screen.getByRole('button', { name: 'All' })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      )
+      expect(screen.getByText('intimacy')).toBeInTheDocument()
+      expect(
+        screen.getByText('Switched off · Intimacy by @l7a'),
+      ).toBeInTheDocument()
+      expect(screen.getByText('NSFW filter')).toBeInTheDocument()
+      const cut = screen.getByText('explicit').closest('button') as HTMLElement
+      expect(cut).toHaveAttribute('data-cut', 'true')
+      expect(
+        screen.getByText('tall and cold').closest('button'),
+      ).not.toHaveAttribute('data-cut')
+    })
+
+    it('a card with nothing cut shows no switch and a plain count', async () => {
+      server.use(detailHandler(), listHandler())
+      renderDetail('/characters/Abbie_0d162f5f.png?tab=lore')
+      await screen.findByRole('heading', { name: 'Abbie', level: 1 })
+
+      expect(screen.getByText('1 entries')).toBeInTheDocument()
+      expect(
+        screen.queryByRole('group', { name: /lorebook entries/ }),
+      ).not.toBeInTheDocument()
+    })
+  })
+
   it('a card with no lorebook shows the empty state', async () => {
     const bare = detailCard({ card: { character_book: null } })
     server.use(detailHandler(bare), listHandler([bare]))

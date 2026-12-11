@@ -211,6 +211,36 @@ class ForkParentOut(BaseModel):
     name: str
 
 
+class CardLorebookOut(BaseModel):
+    """One lorebook this card's book was folded from, and where its entries sit."""
+
+    key: str = Field(description="`<source>:<id>`, the key its on/off switch is stored under.")
+    title: str = Field(description="As this card names it, else its own listing does; empty when neither does.")
+    start: int = Field(description="Position of its first entry in `card.character_book.entries`.")
+    entry_count: int
+    enabled: bool = Field(description="False when it is switched off, i.e. left out of downloaded cards.")
+
+
+class LoreCutOut(BaseModel):
+    index: int = Field(description="Position in `card.character_book.entries`.")
+    reason: Literal["off", "nsfw"] = Field(
+        description="`off`: its lorebook is switched off. `nsfw`: the NSFW filter takes it."
+    )
+    lorebook: str | None = Field(default=None, description="The switched-off lorebook's `key`, when `reason` is off.")
+
+
+class LoreExportOut(BaseModel):
+    """What a download of this card leaves out of its embedded book, as of now."""
+
+    lorebooks: list[CardLorebookOut] = Field(
+        description=(
+            "The lorebooks the book was folded from, in book order. Empty for a card with no lorebook record, or "
+            "one whose record does not tile its entries -- those are never cut by lorebook."
+        )
+    )
+    cut: list[LoreCutOut] = Field(description="Every entry a download leaves out, in book order.")
+
+
 class CardDetailOut(CardOut):
     """One card in full: the summary plus the entire embedded V3 card.
 
@@ -252,6 +282,14 @@ class CardDetailOut(CardOut):
             "The card `extensions.fork.of` resolves to right now, when this card is a fork. Null both for a card that "
             "isn't a fork and for a fork whose original has since been deleted -- the UI shows the latter as "
             "'original no longer in archive', not as an error."
+        ),
+    )
+    lore_export: LoreExportOut | None = Field(
+        default=None,
+        description=(
+            "Which of the card's lorebook entries a download leaves out (`GET /characters/{id}/png`). Null when the "
+            "card has no book, or when the lorebook switches cannot be read -- the download refuses then, and the "
+            "detail view should not claim everything is in it."
         ),
     )
 

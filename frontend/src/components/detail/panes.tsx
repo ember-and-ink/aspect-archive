@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useSearchParams } from 'react-router'
 import {
   Check,
   ChevronDown,
@@ -11,6 +12,7 @@ import {
 } from 'lucide-react'
 import { CardTile } from '@/components/CardTile'
 import { CardGrid } from '@/components/CardGrid'
+import { PillGroup } from '@/components/PillGroup'
 import {
   AlertDialog,
   AlertDialogContent,
@@ -37,6 +39,7 @@ import {
   formatDate,
   formatTokens,
   greetings,
+  loreCuts,
   loreEntries,
   lorebookName,
   sourceLabel,
@@ -44,6 +47,7 @@ import {
   type DialogueBlock,
   type GalleryFile,
   type LoreEntry,
+  type LoreExport,
 } from '@/lib/card'
 import { setDialogue, setField, setGreetings } from '@/lib/card-edit'
 import { copyText } from '@/lib/clipboard'
@@ -426,9 +430,30 @@ function DialogueEditor(props: {
 
 // ---- Lorebook --------------------------------------------------------------
 
-export function LorebookPane({ card }: { card: PaneCard }) {
+const LORE_VIEWS = [
+  { key: 'active', label: 'Active' },
+  { key: 'all', label: 'All' },
+] as const
+
+/**
+ * The card's embedded book, entry by entry -- by default only the entries a
+ * download keeps. When a switched-off lorebook or the NSFW filter cuts some
+ * (`lore_export`, from the server, which decides the same cut the download
+ * makes), the heading reads active/total and an Active / All switch appears;
+ * All shows the cut entries too, with a red border and why each one goes.
+ * The choice lives in `?lore=all`, its own key because `?sort=` is the browse
+ * sort carried through for prev/next.
+ */
+export function LorebookPane({
+  card,
+}: {
+  card: PaneCard & { lore_export?: LoreExport | null }
+}) {
+  const [params, setParams] = useSearchParams()
   const entries = loreEntries(card.card)
   const name = lorebookName(card.card)
+  const cuts = loreCuts(card.lore_export)
+  const view = params.get('lore') === 'all' ? 'all' : 'active'
 
   if (entries.length === 0)
     return (
@@ -436,11 +461,51 @@ export function LorebookPane({ card }: { card: PaneCard }) {
         <EmptyState>No lorebook on this card.</EmptyState>
       </Section>
     )
+
+  const active = entries.length - cuts.size
+  const shown = entries
+    .map((entry, index) => ({ entry, index }))
+    .filter(({ index }) => view === 'all' || !cuts.has(index))
+  const setView = (key: 'active' | 'all') =>
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev)
+        if (key === 'all') next.set('lore', 'all')
+        else next.delete('lore')
+        return next
+      },
+      { replace: true },
+    )
+
   return (
-    <Section title={name || 'Lorebook'} count={`${entries.length} entries`}>
+    <Section
+      title={name || 'Lorebook'}
+      count={
+        cuts.size
+          ? `${active}/${entries.length} entries active`
+          : `${entries.length} entries`
+      }
+      action={
+        cuts.size > 0 && (
+          <PillGroup
+            label="Which lorebook entries to show"
+            options={LORE_VIEWS}
+            value={view}
+            onChange={setView}
+          />
+        )
+      }
+    >
       <div className="mt-2 flex flex-col gap-2">
-        {entries.map((entry) => (
-          <LoreEntryRow key={entry.id} entry={entry} />
+        {shown.length === 0 && (
+          <EmptyState>
+            Every entry is left out of downloads. Switch to All to see them.
+          </EmptyState>
+        )}
+        {shown.map(({ entry, index }) => (
+          // By position, not `entry.id`: a book folded from several lorebooks
+          // can repeat ids, and positions are what the cut is keyed on.
+          <LoreEntryRow key={index} entry={entry} cutBy={cuts.get(index)} />
         ))}
       </div>
     </Section>
@@ -454,19 +519,40 @@ export function LorebookPane({ card }: { card: PaneCard }) {
  * truncates to one line and keys/content show a short preview; the chevron
  * expands to the full keys list and content.
  */
-function LoreEntryRow({ entry }: { entry: LoreEntry }) {
+function LoreEntryRow({
+  entry,
+  cutBy,
+}: {
+  entry: LoreEntry
+  /** Why a download leaves this entry out; undefined when it keeps it. */
+  cutBy?: string
+}) {
   const [open, setOpen] = useState(false)
   const title = entry.name || entry.comment || 'Untitled entry'
   return (
     <button
       type="button"
       onClick={() => setOpen(!open)}
-      className="flex flex-col gap-1 rounded-xl border border-line-soft bg-surface px-[13px] py-[11px] text-left hover:border-sage-line"
+      data-cut={cutBy ? true : undefined}
+      className={cn(
+        'flex flex-col gap-1 rounded-xl border bg-surface px-[13px] py-[11px] text-left',
+        cutBy
+          ? 'border-bad/45 hover:border-bad/70'
+          : 'border-line-soft hover:border-sage-line',
+      )}
     >
       <div className="flex items-start gap-3">
         <span className="min-w-0 flex-1 truncate text-[13.5px] font-semibold text-[#d2d8da]">
           {title}
         </span>
+        {cutBy && (
+          <span
+            className="max-w-[45%] flex-none truncate text-[11.5px] text-bad"
+            title={`Left out of downloads: ${cutBy}`}
+          >
+            {cutBy}
+          </span>
+        )}
         <ChevronDown
           className={cn(
             'mt-0.5 size-3.5 flex-none text-faint transition-transform',

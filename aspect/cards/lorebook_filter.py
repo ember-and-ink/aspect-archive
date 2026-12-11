@@ -29,6 +29,7 @@ import base64
 import copy
 import json
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import Any
 from typing import Final
@@ -159,6 +160,33 @@ def refs(data: dict[str, Any]) -> tuple[LoreRef, ...]:
     return tuple(out)
 
 
+def cuts(
+    lorebooks: Iterable[LoreRef],
+    nsfw_flagged: Iterable[int],
+    disabled: frozenset[str] | set[str],
+    *,
+    nsfw: bool,
+) -> dict[int, LoreRef | None]:
+    """Which entries of a card's book an export leaves out, by position: each
+    mapped to the switched-off lorebook it belongs to, or to None when only the
+    NSFW filter takes it.
+
+    The one place that decides what a download drops -- `without` cuts by it,
+    the detail page shows it, and the Lorebooks page counts the NSFW filter's
+    reach with it. A switched-off lorebook wins over the filter, so an entry is
+    counted once, under the switch that would have taken it anyway. Takes the
+    `refs` and `nsfw_entries.nsfw_indices` rather than the card so the index
+    can answer from what it already holds."""
+    out: dict[int, LoreRef | None] = {}
+    for ref in lorebooks:
+        if ref.key in disabled:
+            out.update(dict.fromkeys(range(ref.start, ref.start + ref.entry_count), ref))
+    if nsfw:
+        for index in nsfw_flagged:
+            out.setdefault(index, None)
+    return out
+
+
 def without(
     data: dict[str, Any], disabled: frozenset[str] | set[str], *, nsfw: bool = False
 ) -> tuple[dict[str, Any], int]:
@@ -175,12 +203,8 @@ def without(
 
     The NSFW pass needs no `jai_sources`: it judges each entry on its own, so it
     reaches the Chub and imported cards the per-lorebook switches cannot."""
-    drop: set[int] = set()
-    for ref in refs(data):
-        if ref.key in disabled:
-            drop.update(range(ref.start, ref.start + ref.entry_count))
-    if nsfw:
-        drop.update(nsfw_entries.nsfw_indices(data))
+    flagged = nsfw_entries.nsfw_indices(data) if nsfw else ()
+    drop = set(cuts(refs(data), flagged, disabled, nsfw=nsfw))
     if not drop:
         return data, 0
 

@@ -537,6 +537,7 @@ def get_character(card_id: str, response: Response = None) -> CardDetailOut:  # 
             else None
         ),
         forked_from=_forked_from(idx, data),
+        lore_export=v1_lorebooks.card_export(record),
     )
 
 

@@ -1,4 +1,5 @@
 import { useSearchParams } from 'react-router'
+import { PillGroup } from '@/components/PillGroup'
 import { Toggle } from '@/components/settings/controls'
 import {
   type Lorebook,
@@ -87,30 +88,14 @@ export function LorebooksPage() {
             are never changed
           </span>
           <div className="flex-1" />
-          <div
-            role="group"
-            aria-label="Sort lorebooks"
-            className="flex gap-[3px] rounded-full border border-line bg-raised p-[3px]"
-          >
-            {SORTS.map((option) => (
-              <button
-                key={option.key}
-                type="button"
-                aria-pressed={sort === option.key}
-                onClick={() =>
-                  setParams(option.key === 'used' ? {} : { sort: option.key }, {
-                    replace: true,
-                  })
-                }
-                className={cn(
-                  'rounded-full px-3 py-1 text-[12.5px] font-medium text-muted hover:text-text',
-                  sort === option.key && 'bg-text font-semibold text-[#121416]',
-                )}
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
+          <PillGroup
+            label="Sort lorebooks"
+            options={SORTS}
+            value={sort}
+            onChange={(key) =>
+              setParams(key === 'used' ? {} : { sort: key }, { replace: true })
+            }
+          />
           {list.data && (
             <span className="text-[12.5px] whitespace-nowrap text-faint">
               {rows.length.toLocaleString()} lorebook

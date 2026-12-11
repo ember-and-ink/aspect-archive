@@ -2277,6 +2277,8 @@ export interface components {
             expressions_zip_url: string | null;
             /** @description The card `extensions.fork.of` resolves to right now, when this card is a fork. Null both for a card that isn't a fork and for a fork whose original has since been deleted -- the UI shows the latter as 'original no longer in archive', not as an error. */
             forked_from?: components["schemas"]["ForkParentOut"] | null;
+            /** @description Which of the card's lorebook entries a download leaves out (`GET /characters/{id}/png`). Null when the card has no book, or when the lorebook switches cannot be read -- the download refuses then, and the detail view should not claim everything is in it. */
+            lore_export?: components["schemas"]["LoreExportOut"] | null;
         };
         /**
          * CardImportOut
@@ -2337,6 +2339,34 @@ export interface components {
             offset: number;
             /** Items */
             items: components["schemas"]["CardOut"][];
+        };
+        /**
+         * CardLorebookOut
+         * @description One lorebook this card's book was folded from, and where its entries sit.
+         */
+        CardLorebookOut: {
+            /**
+             * Key
+             * @description `<source>:<id>`, the key its on/off switch is stored under.
+             */
+            key: string;
+            /**
+             * Title
+             * @description As this card names it, else its own listing does; empty when neither does.
+             */
+            title: string;
+            /**
+             * Start
+             * @description Position of its first entry in `card.character_book.entries`.
+             */
+            start: number;
+            /** Entry Count */
+            entry_count: number;
+            /**
+             * Enabled
+             * @description False when it is switched off, i.e. left out of downloaded cards.
+             */
+            enabled: boolean;
         };
         /**
          * CardOut
@@ -3061,6 +3091,41 @@ export interface components {
             username: string;
             /** Password */
             password: string;
+        };
+        /** LoreCutOut */
+        LoreCutOut: {
+            /**
+             * Index
+             * @description Position in `card.character_book.entries`.
+             */
+            index: number;
+            /**
+             * Reason
+             * @description `off`: its lorebook is switched off. `nsfw`: the NSFW filter takes it.
+             * @enum {string}
+             */
+            reason: "off" | "nsfw";
+            /**
+             * Lorebook
+             * @description The switched-off lorebook's `key`, when `reason` is off.
+             */
+            lorebook?: string | null;
+        };
+        /**
+         * LoreExportOut
+         * @description What a download of this card leaves out of its embedded book, as of now.
+         */
+        LoreExportOut: {
+            /**
+             * Lorebooks
+             * @description The lorebooks the book was folded from, in book order. Empty for a card with no lorebook record, or one whose record does not tile its entries -- those are never cut by lorebook.
+             */
+            lorebooks: components["schemas"]["CardLorebookOut"][];
+            /**
+             * Cut
+             * @description Every entry a download leaves out, in book order.
+             */
+            cut: components["schemas"]["LoreCutOut"][];
         };
         /** LorebookExistingRequest */
         LorebookExistingRequest: {
