@@ -16,6 +16,7 @@ import {
   CardDetailLayout,
   DetailPager,
   Sep,
+  type TabCount,
 } from '@/components/detail/CardDetailLayout'
 import {
   DialoguePane,
@@ -217,10 +218,23 @@ export function CharacterDetailPage() {
   )
 }
 
-/** The small number beside the Greetings, Dialogue and Lorebook tabs. */
-function paneCount(pane: Pane, card: CardDetail): number | undefined {
-  if (pane === 'greetings') return card.greetings
-  if (pane === 'dialogue') return card.has_example_dialogue ? 1 : undefined
-  if (pane === 'lore') return card.lore_entries
+/**
+ * The small number beside the Greetings, Dialogue and Lorebook tabs. The
+ * Lorebook count stays the book's total, in red when downloads leave some of
+ * it out, so it never reads as the whole story.
+ */
+function paneCount(pane: Pane, card: CardDetail): TabCount | undefined {
+  if (pane === 'greetings') return { value: card.greetings }
+  if (pane === 'dialogue')
+    return card.has_example_dialogue ? { value: 1 } : undefined
+  if (pane === 'lore') {
+    const cut = card.lore_export?.cut.length ?? 0
+    return {
+      value: card.lore_entries,
+      filtered: cut
+        ? `${card.lore_entries - cut} of ${card.lore_entries} entries go into downloads`
+        : undefined,
+    }
+  }
   return undefined
 }

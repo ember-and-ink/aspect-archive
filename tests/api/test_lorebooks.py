@@ -198,3 +198,51 @@ def test_download_drops_flagged_entries_only_with_the_filter_on(explicit_client,
     explicit_client.put(NSFW, json={"enabled": False})
     back = explicit_client.get(url, headers={"If-None-Match": etag})
     assert (back.status_code, back.content) == (200, stored)
+
+
+# --- the detail page's view of the same cut --------------------------------
+
+DETAIL = "/api/v1/characters/{}"
+
+
+def test_detail_lists_the_cards_lorebooks_with_nothing_cut(client):
+    export = client.get(DETAIL.format("Viola_04c80d79.png")).json()["lore_export"]
+    assert [(b["key"], b["start"], b["entry_count"], b["enabled"]) for b in export["lorebooks"]] == [
+        (f"jai:{NORTHLAKE}", 0, 3, True),
+        (f"jai:{BELLWEATHER}", 3, 2, True),
+        (f"jai:{INTIMACY}", 5, 5, True),
+    ]
+    assert export["lorebooks"][2]["title"].startswith("Intimacy")
+    assert export["cut"] == []
+
+
+def test_detail_cut_matches_what_the_download_leaves_out(client):
+    client.put(f"/api/v1/lorebooks/jai/{INTIMACY}", json={"enabled": False})
+    detail = client.get(DETAIL.format("Viola_04c80d79.png"))
+    export = detail.json()["lore_export"]
+    assert [b["enabled"] for b in export["lorebooks"]] == [True, True, False]
+    assert export["cut"] == [{"index": i, "reason": "off", "lorebook": f"jai:{INTIMACY}"} for i in range(5, 10)]
+    removed = client.get(PNG.format("Viola_04c80d79.png")).headers["x-lorebook-entries-removed"]
+    assert len(export["cut"]) == int(removed)
+
+
+def test_detail_etag_ignores_the_switches(client):
+    """The detail ETag is the write precondition: a switch must not move it, or
+    every open editor's next save would answer 412."""
+    before = client.get(DETAIL.format("Viola_04c80d79.png")).headers["etag"]
+    client.put(f"/api/v1/lorebooks/jai/{INTIMACY}", json={"enabled": False})
+    assert client.get(DETAIL.format("Viola_04c80d79.png")).headers["etag"] == before
+
+
+def test_detail_without_a_lorebook_record_or_readable_switches(client, archive_dirs):
+    assert client.get(DETAIL.format("Plain_22222222.png")).json()["lore_export"] == {"lorebooks": [], "cut": []}
+    archive_dirs["disabled_lorebooks"].write_text("{nope")
+    detail = client.get(DETAIL.format("Viola_04c80d79.png"))
+    assert detail.status_code == 200
+    assert detail.json()["lore_export"] is None
+
+
+def test_detail_marks_nsfw_cuts_and_counts_each_entry_once(explicit_client):
+    explicit_client.put(NSFW, json={"enabled": True})
+    export = explicit_client.get(DETAIL.format("Hayley_33333333.png")).json()["lore_export"]
+    assert export == {"lorebooks": [], "cut": [{"index": 1, "reason": "nsfw", "lorebook": None}]}

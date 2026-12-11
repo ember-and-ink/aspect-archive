@@ -15,6 +15,7 @@ from __future__ import annotations
 from typing import Any
 
 from aspect.cards import lorebook_filter as lf
+from aspect.cards import nsfw_entries
 from aspect.cards import pngtools
 from tests.conftest import card_png
 from tests.conftest import jai_extensions
@@ -256,3 +257,17 @@ def test_filter_png_runs_the_nsfw_pass():
     assert removed == 5
     assert pngtools.non_text_chunks(out) == pngtools.non_text_chunks(png)
     assert len(envelope(out)[1]["character_book"]["entries"]) == 5
+
+
+def test_cuts_name_the_switched_off_lorebook_and_let_it_win_over_the_filter():
+    data = viola_with_explicit_entries()
+    flagged = nsfw_entries.nsfw_indices(data)
+    refs = lf.refs(data)
+    cut = lf.cuts(refs, flagged, {f"jai:{INTIMACY}"}, nsfw=True)
+    intimacy = next(r for r in refs if r.key == f"jai:{INTIMACY}")
+    assert {i for i, ref in cut.items() if ref is intimacy} == set(range(5, 10))
+    assert {i for i, ref in cut.items() if ref is None} == set(flagged) - set(range(5, 10))
+    # The filter off, flagged entries outside a switched-off book stay.
+    assert set(lf.cuts(refs, flagged, {f"jai:{INTIMACY}"}, nsfw=False)) == set(range(5, 10))
+    # And `without` drops exactly what `cuts` names.
+    assert lf.without(data, {f"jai:{INTIMACY}"}, nsfw=True)[1] == len(cut)

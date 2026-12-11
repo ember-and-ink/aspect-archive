@@ -5,6 +5,16 @@ import { cn } from '@/lib/utils'
 import { TAB_LABELS, type Pane } from './panes-def'
 
 /**
+ * A tab's count. `filtered`, when set, says that not all of `value` is in
+ * effect -- the Lorebook tab's total when downloads leave some entries out --
+ * and turns the number red, with the note as its tooltip.
+ */
+export interface TabCount {
+  value: number
+  filtered?: string
+}
+
+/**
  * How a card is read, wherever it came from.
  *
  * This is the layout the detail page spent a long time getting right — the
@@ -46,7 +56,7 @@ export function CardDetailLayout({
   activeTab: Pane
   onTabChange: (pane: Pane) => void
   /** The small number beside a tab's label, when it has one. */
-  tabCount?: (pane: Pane) => number | undefined
+  tabCount?: (pane: Pane) => TabCount | number | undefined
   /** The active pane's content. */
   children: React.ReactNode
 }) {
@@ -107,7 +117,8 @@ export function CardDetailLayout({
               style={tabStripStyle}
             >
               {panes.map((pane) => {
-                const count = tabCount?.(pane)
+                const raw = tabCount?.(pane)
+                const count = typeof raw === 'number' ? { value: raw } : raw
                 return (
                   <button
                     key={pane}
@@ -121,9 +132,15 @@ export function CardDetailLayout({
                     )}
                   >
                     {TAB_LABELS[pane]}
-                    {!!count && (
-                      <span className="ml-1.5 text-[11px] text-faint">
-                        {count}
+                    {!!count?.value && (
+                      <span
+                        className={cn(
+                          'ml-1.5 text-[11px]',
+                          count.filtered ? 'text-bad' : 'text-faint',
+                        )}
+                        title={count.filtered}
+                      >
+                        {count.value}
                       </span>
                     )}
                   </button>

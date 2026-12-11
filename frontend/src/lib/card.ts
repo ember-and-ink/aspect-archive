@@ -57,6 +57,32 @@ export function loreEntries(card: CardData): LoreEntry[] {
   })
 }
 
+export type LoreExport = components['schemas']['LoreExportOut']
+
+/**
+ * The entries a download of this card leaves out, by position in its book,
+ * each with why: the switched-off lorebook's title, or the NSFW filter.
+ *
+ * Empty when nothing is cut -- and when the server sent no `lore_export` at
+ * all (a Discover preview, or switches it could not read), which the pane
+ * treats as "no status to show", not as "everything is in".
+ */
+export function loreCuts(
+  exp: LoreExport | null | undefined,
+): Map<number, string> {
+  const titles = new Map(
+    (exp?.lorebooks ?? []).map((book) => [book.key, book.title]),
+  )
+  return new Map(
+    (exp?.cut ?? []).map((cut) => [
+      cut.index,
+      cut.reason === 'nsfw'
+        ? 'NSFW filter'
+        : `Switched off · ${(cut.lorebook && titles.get(cut.lorebook)) || 'untitled lorebook'}`,
+    ]),
+  )
+}
+
 export function lorebookName(card: CardData): string {
   const book = card.character_book
   if (!book || typeof book !== 'object') return ''

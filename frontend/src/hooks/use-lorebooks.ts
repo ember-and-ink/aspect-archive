@@ -39,7 +39,16 @@ function useOptimisticList<Vars>(
     onError: (_error, _vars, context) => {
       if (context?.previous) client.setQueryData(KEY, context.previous)
     },
-    onSettled: () => void client.invalidateQueries({ queryKey: KEY }),
+    onSettled: () => {
+      void client.invalidateQueries({ queryKey: KEY })
+      // Every card detail says which of its entries a download leaves out
+      // (`lore_export`), and a switch changes that for any card carrying the
+      // book. Marked stale, not refetched: only a detail on screen reloads.
+      void client.invalidateQueries({
+        queryKey: ['character'],
+        refetchType: 'active',
+      })
+    },
   })
 }
 

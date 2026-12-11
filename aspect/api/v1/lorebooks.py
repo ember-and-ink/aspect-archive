@@ -23,6 +23,7 @@ catch-all 404s inside server-owned prefixes.
 
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass
 from dataclasses import field
 from typing import Any
@@ -31,10 +32,13 @@ from typing import Literal
 from fastapi import APIRouter
 from fastapi import HTTPException
 
+from aspect.api.schemas import CardLorebookOut
 from aspect.api.schemas import LorebookOut
 from aspect.api.schemas import LorebooksOut
 from aspect.api.schemas import LorebookToggleIn
 from aspect.api.schemas import LorebookToggleOut
+from aspect.api.schemas import LoreCutOut
+from aspect.api.schemas import LoreExportOut
 from aspect.api.schemas import NsfwFilterIn
 from aspect.api.schemas import NsfwFilterOut
 from aspect.api.v1 import _shared
@@ -44,6 +48,7 @@ from aspect.config import settings
 from aspect.state import lorebook_toggles
 
 router = APIRouter()
+logger = logging.getLogger("aspect.api.v1.lorebooks")
 
 
 def toggles() -> lorebook_toggles.LorebookToggles:
@@ -66,11 +71,45 @@ def nsfw_reach(idx: catalog.ArchiveIndex, disabled: frozenset[str]) -> tuple[int
     for record in idx.cards():
         if not record.nsfw_entries:
             continue
-        cut = [(r.start, r.start + r.entry_count) for r in record.lorebooks if r.key in disabled]
-        left = sum(1 for i in record.nsfw_entries if not any(a <= i < b for a, b in cut))
+        cut = lorebook_filter.cuts(record.lorebooks, record.nsfw_entries, disabled, nsfw=True)
+        left = sum(1 for ref in cut.values() if ref is None)
         entries += left
         cards += bool(left)
     return entries, cards
+
+
+def card_export(record: catalog.CardSummary) -> LoreExportOut | None:
+    """What a download of this one card leaves out, for its detail page.
+
+    Answered from the index record, never the file: the same `refs` and NSFW
+    positions the download cuts by (`get_character_png` -> `filter_png`), so the
+    page and the download cannot disagree. None when the card has no book, and
+    when the switches cannot be read -- the download refuses then, and the page
+    showing "everything is in" would be the one wrong answer."""
+    if not record.lore_entry_count:
+        return None
+    try:
+        switches = toggles().switches()
+    except lorebook_toggles.TogglesError:
+        logger.warning("lorebook switches unreadable; %s shows no export status", record.filename, exc_info=True)
+        return None
+    cut = lorebook_filter.cuts(record.lorebooks, record.nsfw_entries, switches.disabled, nsfw=switches.nsfw_filter)
+    return LoreExportOut(
+        lorebooks=[
+            CardLorebookOut(
+                key=ref.key,
+                title=ref.title or _text(_manifest_row(record, ref), "title", "name"),
+                start=ref.start,
+                entry_count=ref.entry_count,
+                enabled=ref.key not in switches.disabled,
+            )
+            for ref in record.lorebooks
+        ],
+        cut=[
+            LoreCutOut(index=i, reason="nsfw" if ref is None else "off", lorebook=None if ref is None else ref.key)
+            for i, ref in sorted(cut.items())
+        ],
+    )
 
 
 def _manifest_row(record: catalog.CardSummary, ref: lorebook_filter.LoreRef) -> dict[str, Any]:
