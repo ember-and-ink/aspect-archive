@@ -7,8 +7,9 @@
   //   GET /api/v2/companions/<id>/lorebooks                -> {lorebooks:[{id, name, owner_handle, ...}]}
   //   GET /api/v2/lorebooks/<lid>/chapters                 -> {chapters:[{index,title}]}
   //   GET /api/v2/lorebooks/<lid>/chapters/<index>         -> {title, text_fragments}
-  // Lorebook ids aren't in the companion payload, so they're read from the
-  // profile's own /lorebook/<id> links (same source the page uses).
+  // Lorebook ids aren't in the companion payload; they come from the
+  // /lorebooks listing, with the profile's own /lorebook/<id> links as a
+  // fallback (see lorebookIds).
   //
   // Macros ({{user}}/{{char}}) come back intact from these endpoints -- the
   // account-handle substitution only happens in the chat stream, which we never
@@ -74,10 +75,17 @@
       return m ? m[1] : null;
     },
 
-    // Lorebook ids from the profile's own /lorebook/<id> links (the companion
-    // payload doesn't carry them).
-    lorebookIds() {
+    // Every lorebook id attached to the companion: the API listing's ids in
+    // listing order (`listing` = fetchLorebookList's result), then any
+    // /lorebook/<id> link on the page the listing did not cover. The listing is
+    // the authoritative source -- the page only renders what it chooses to --
+    // and the links keep an export whole when the listing request fails.
+    // Copy-protected books are fetchable like open ones.
+    lorebookIds(listing = []) {
       const ids = new Set();
+      for (const book of listing || []) {
+        if (book && typeof book.id === "string" && book.id) ids.add(book.id);
+      }
       for (const a of document.querySelectorAll('a[href*="/lorebook/"]')) {
         const m = (a.href || "").match(/\/lorebook\/([0-9a-f-]{8,})/i);
         if (m) ids.add(m[1]);
@@ -119,8 +127,10 @@
     // lorebook_list, lorebooks, cached_lorebook_ids}. Exactly the shape POST
     // /build-saucepan expects.
     //
+    // opts.lorebookList — the companion's /lorebooks listing, when the caller
+    //   already fetched it (to pick the ids); fetched here otherwise.
     // opts.lorebookIds — the lorebook ids to actually fetch (the cache MISSES;
-    //   defaults to every lorebook on the page when omitted). Fetching a
+    //   defaults to every attached lorebook when omitted). Fetching a
     //   lorebook is the slow part of an export — one request per chapter — so
     //   skipping the ones the server already has is the whole speed-up.
     // opts.cachedLorebookIds — ids the server already has; stamped onto the
@@ -133,7 +143,6 @@
     // stay well under any saucepan rate limit.
     async fetchExport(id, opts = {}) {
       const report = typeof opts.onProgress === "function" ? opts.onProgress : () => {};
-      const fetchIds = opts.lorebookIds || this.lorebookIds();
       const cachedIds = opts.cachedLorebookIds || [];
       const out = { id, cached_lorebook_ids: cachedIds };
 
@@ -142,7 +151,8 @@
 
       report({ phase: "companion" });
       out.companion = await this.fetchCompanion(id);
-      out.lorebook_list = await this.fetchLorebookList(id);
+      out.lorebook_list = opts.lorebookList || (await this.fetchLorebookList(id));
+      const fetchIds = opts.lorebookIds || this.lorebookIds(out.lorebook_list);
 
       // Read each MISSING lorebook's chapter LIST first (one cheap call each).
       // These carry the chapter counts, so summing them gives a real denominator
