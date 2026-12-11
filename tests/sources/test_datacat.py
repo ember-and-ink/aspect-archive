@@ -267,26 +267,33 @@ def test_emoji_prefixed_tag_names_lose_only_the_prefix():
     assert mapper.resolve_tag_names(tags) == ["Male", "Japan", "Romance", "🔥"]
 
 
-def test_scripts_book_records_each_scripts_run_so_it_splits_by_id():
-    # Two public lorebooks plus a private stub with no content: the book is
-    # their entries concatenated, and `jai_sources` says where each one starts
-    # -- the same record a /build-jai book carries.
-    def script(sid: str, title: str, *contents: str) -> dict:
-        entries = [{"key": [c.lower()], "content": c} for c in contents]
-        return {"id": sid, "type": "lorebook", "title": title, "is_public": True, "script": json.dumps(entries)}
+def test_scripts_book_matches_the_native_jai_build_of_the_same_character():
+    # Hana (d5fc6fe4) is in the archive twice over: built by the JanitorAI
+    # bridge (`hana_native_character_book.json`, the book off that card) and
+    # served by DataCat's detail API (`raw_api_character_hana.json`, captured
+    # 2026-12-11). DataCat mirrors JanitorAI's scripts verbatim, so the book
+    # built from them must be the native one, field for field: secondary keys,
+    # comments, per-entry extensions, scan depth, and `jai_sources` for /lore.
+    character = load_raw("raw_api_character_hana")["character"]
+    native = load_raw("hana_native_character_book")
 
-    book = mapper.extract_character_book_from_scripts(
-        {
-            "scripts": [
-                script("w", "World", "Town", "River"),
-                {"id": "p", "type": "lorebook", "title": "Private", "is_public": False},
-                script("c", "Cast", "Mayor"),
-            ]
-        }
-    )
-    assert book is not None
-    assert book["extensions"]["jai_sources"] == [
-        {"id": "w", "title": "World", "entry_count": 2},
-        {"id": "c", "title": "Cast", "entry_count": 1},
+    book = mapper.extract_character_book_from_scripts(character)
+
+    assert book == native
+    assert [(s["id"][:8], s["entry_count"]) for s in book["extensions"]["jai_sources"]] == [
+        ("8ab7b3a3", 26),
+        ("e64888f8", 6),
+        ("5a388936", 8),
+        ("9a716a49", 132),
     ]
-    assert [e["content"] for e in book["entries"]] == ["Town", "River", "Mayor"]
+    # The private "Easter Egg" book (a content-less stub, 404 at DataCat too)
+    # and the code script are listed by the character but never embedded.
+    embedded = {s["id"] for s in book["extensions"]["jai_sources"]}
+    assert {s["id"][:8] for s in character["scripts"] if s["id"] not in embedded} == {"47319e6b", "2211daf0"}
+
+
+def test_scripts_book_is_none_when_no_public_lorebook_has_content():
+    character = load_raw("raw_api_character_hana")["character"]
+    stubs = [s for s in character["scripts"] if not s["is_public"] or s["type"] != "lorebook"]
+    assert mapper.extract_character_book_from_scripts({"scripts": stubs}) is None
+    assert mapper.extract_character_book_from_scripts({"scripts": None}) is None

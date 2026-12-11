@@ -55,6 +55,15 @@ back the `task import` path.
 
 - `abigail.json` (toraval) — single greeting, no alternates; HTML `creator_notes`.
 - `alt_greetings.json` (Aoi, AlissaOne) — a `first_mes` plus 5 `alternate_greetings`.
+- `raw_api_character_hana.json` — DataCat's `GET /api/characters/d5fc6fe4-…` detail payload
+  for Hana (Nyazen), captured 2026-12-11 with an anonymous session. Its `scripts[]` is
+  JanitorAI's script array mirrored verbatim: four public lorebooks with content, one
+  private stub (404, no content) and one code script. Trimmed of `txt_format`,
+  `content_variants`, `raw_description_html` and the v2 json's `creator_notes`; the
+  scripts are untouched.
+- `hana_native_character_book.json` — the `character_book` off the same character as built
+  by the JanitorAI bridge (`Hana_d5fc6fe4.png` on the production archive). The DataCat
+  path must reproduce it exactly.
 
 ## `chub/*.json`
 The base64-decoded `data` object embedded in a real Chub.ai PNG export (the `ccv3`

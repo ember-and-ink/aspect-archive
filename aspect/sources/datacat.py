@@ -9,10 +9,12 @@ import pipeline re-homes them into the cards folder as `<name>_<id8>.png`.
 
 Two facts about datacat exports shape the mapping:
 
-  * No lorebook. datacat does not retrieve `character_book`; this project's
-    retriever does. So imported cards simply carry no book (that's the tradeoff
-    -- fine for the many hidden cards whose creators use no lorebook, and the
-    reason a full retrieval of the same card is never overwritten by an import).
+  * No lorebook in the exported PNG. datacat's downloaded card does not carry
+    `character_book`, so a file import has no book (fine for the many hidden
+    cards whose creators use no lorebook, and the reason a full retrieval of the
+    same card is never overwritten by an import). The live API path
+    (`build_v2_from_character`, behind `/build-datacat`) is different: its
+    payload carries JanitorAI's scripts, and the book is built from them.
   * Macros intact. Like saucepan (and unlike this project's hidden-capture
     path), datacat definitions keep {{user}}/{{char}} as real macros, so there
     is no literal-persona-name reversal step -- a straight open-card build.
@@ -26,11 +28,11 @@ character id, creator, and page name.
 
 from __future__ import annotations
 
-import json
 import re
 from typing import Any
 
 from aspect.cards import pngtools
+from aspect.cards.lorebook import LorebookMapper
 from aspect.cards.models import ProfileFields
 from aspect.sources import exported_card
 
@@ -235,97 +237,32 @@ def _companion_full_description(character: dict[str, Any]) -> str:
 
 
 def extract_character_book_from_scripts(character: dict[str, Any]) -> dict[str, Any] | None:
-    """V2 character_book out of character.scripts[] -- datacat stores lorebook
-    entries JSON-encoded in script.script; private scripts are metadata stubs
-    with no content. Multi-script merge: first script's title/settings win,
-    entries concatenate. None when there's nothing usable, so this reads as
-    "no lorebook" the same way a plain datacat file-import (no book at all)
-    does."""
+    """V2 character_book out of character.scripts[], or None when no public
+    lorebook carries content.
+
+    DataCat mirrors JanitorAI's `scripts` array verbatim: each lorebook's
+    `script` is the same entry JSON `/hampter/script/<id>` returns (inlined by
+    DataCat or hydrated by the browser, see `hydrateDatacatScripts`). So it goes
+    through the very mapper a `/build-jai` card does, and comes out the same:
+    secondary keys, comments, the per-entry `extensions` (JAI entry id,
+    probability, depth, group...), book-level settings, and `jai_sources` so it
+    splits by script id. Measured on Hana (d5fc6fe4): 172 entries over four
+    books, identical field for field to the card the JanitorAI bridge built.
+
+    Private scripts are metadata stubs with no content and are left to the
+    card's script listing (`janitor.script_manifest`); code ("advanced")
+    scripts are skipped by the mapper itself."""
     scripts = character.get("scripts")
-    if not isinstance(scripts, list) or not scripts:
+    if not isinstance(scripts, list):
         return None
-    usable = [
-        s
-        for s in scripts
-        if isinstance(s, dict) and s.get("type") == "lorebook" and s.get("is_public") and s.get("script")
-    ]
+    usable = [s for s in scripts if isinstance(s, dict) and s.get("is_public") and s.get("script")]
     if not usable:
         return None
-
-    all_entries: list[dict[str, Any]] = []
-    # Per script, the run of entries it contributed -- the same record
-    # LorebookMapper writes for a /build-jai card, so a datacat book can later
-    # be taken apart by script id instead of treating every attached lorebook
-    # as one.
-    sources: list[dict[str, Any]] = []
-    for s in usable:
-        try:
-            parsed = json.loads(s["script"])
-        except (TypeError, ValueError):
-            continue
-        if not isinstance(parsed, list):
-            continue
-        start = len(all_entries)
-        for e in parsed:
-            if not isinstance(e, dict):
-                continue
-            key = e.get("key")
-            if isinstance(key, list):
-                keys = [str(k) for k in key]
-            else:
-                keys_raw = e.get("keysRaw")
-                keys = [k.strip() for k in re.split(r",\s*", str(keys_raw)) if k.strip()] if keys_raw else []
-            insertion_order = e.get("insertion_order")
-            if not isinstance(insertion_order, (int, float)):
-                insertion_order = e.get("priority") if isinstance(e.get("priority"), (int, float)) else 100
-            all_entries.append(
-                {
-                    "keys": keys,
-                    "secondary_keys": [],
-                    "content": e.get("content") or "",
-                    "extensions": {},
-                    "enabled": e.get("enabled") is not False,
-                    "insertion_order": int(insertion_order),
-                    "case_sensitive": False,
-                    "name": e.get("name") or "",
-                    "id": e.get("id") if isinstance(e.get("id"), int) else len(all_entries),
-                    "comment": "",
-                    "selective": False,
-                    "constant": e.get("constant") is True,
-                    "position": "before_char",
-                }
-            )
-        if len(all_entries) > start:
-            sources.append(
-                {
-                    "id": s.get("id") if isinstance(s.get("id"), str) else "",
-                    "title": s.get("title") or "",
-                    "entry_count": len(all_entries) - start,
-                }
-            )
-    if not all_entries:
-        return None
-
-    first = usable[0]
-    scan_depth = 4
-    settings_raw = first.get("settings")
-    if isinstance(settings_raw, str) and settings_raw:
-        try:
-            parsed_settings = json.loads(settings_raw)
-        except (TypeError, ValueError):
-            parsed_settings = None
-        if isinstance(parsed_settings, dict) and isinstance(parsed_settings.get("depth"), (int, float)):
-            scan_depth = parsed_settings["depth"]
-
-    return {
-        "name": first.get("title") or "Lorebook",
-        "description": first.get("description") or "",
-        "scan_depth": scan_depth,
-        "token_budget": 0,
-        "recursive_scanning": False,
-        "extensions": {"jai_sources": sources},
-        "entries": all_entries,
-    }
+    name = _s(character.get("chat_name")) or _s(character.get("chatName")) or _s(character.get("name"))
+    book, _warnings = LorebookMapper().map(usable, character_name=name)
+    # Serialized the way a card is (`CharacterCardV3.to_dict`), so the dict is
+    # the book exactly as it will land on disk.
+    return book.model_dump(mode="json", exclude_none=True) if book is not None else None
 
 
 def resolve_avatar_url(character: dict[str, Any] | None, *, prefer_original: bool = True) -> str | None:

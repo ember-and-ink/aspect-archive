@@ -10,6 +10,7 @@ from PIL import PngImagePlugin
 
 import aspect.server as server_module
 from aspect import deps
+from aspect.cards import lorebook_filter
 from aspect.cards.builder import PngWriter
 from aspect.config import settings
 from aspect.runtime import dashboard as dashboard_mod
@@ -532,26 +533,34 @@ def test_build_datacat_records_the_listing_title_not_the_character_name(tmp_path
     assert data["extensions"]["datacat"]["pageName"] == jai["pageName"]
 
 
-def test_build_datacat_records_the_script_manifest(tmp_path):
-    """No captured DataCat row carries a populated `scripts[]` (Abbie's is
-    null), so this grafts Akane's real JanitorAI script rows onto the real
-    Abbie row -- DataCat mirrors JanitorAI's array, but the graft is an
-    assumption about its shape, not a capture of it."""
+def test_build_datacat_stores_lorebooks_the_way_build_jai_does(tmp_path):
+    """Hana (d5fc6fe4) through /build-datacat comes out with the same lorebook
+    record a JanitorAI bridge build carries: the full script listing (private
+    and code scripts included) at `extensions.jai.scripts`, and a book that
+    splits into its four public lorebooks under the same `jai:<id>` keys /lore
+    and the export switches use. Real DataCat capture, 2026-12-11."""
     client = make_client(FakeResponder(), tmp_path)
-    character = _datacat_character("raw_api_character_abbie")
-    akane = json.loads((FIXTURES / "hampter" / "open_akane_kujo.json").read_text(encoding="utf-8"))
-    character["scripts"] = akane.get("character", akane)["scripts"]
+    character = _datacat_character("raw_api_character_hana")
+    native = json.loads((FIXTURES / "datacat" / "hana_native_character_book.json").read_text(encoding="utf-8"))
 
     resp = client.post("/build-datacat", json={"character": character})
 
     assert resp.status_code == 200 and resp.json()["ok"] is True
-    scripts = _decode(resp.json()["path"])["extensions"]["jai"]["scripts"]
-    assert [s["id"] for s in scripts] == [
-        "9e345de7-1e25-4f1b-8aec-6ea0b10b8b6b",
-        "778a0994-9b95-41be-ad97-f48bfa477926",
-        "a2623eda-3f2e-41d1-b2ff-1d296a590f40",
+    data = _decode(resp.json()["path"])
+    scripts = data["extensions"]["jai"]["scripts"]
+    assert [(s["id"][:8], s["type"], s["is_public"]) for s in scripts] == [
+        ("8ab7b3a3", "lorebook", True),
+        ("47319e6b", "lorebook", False),
+        ("e64888f8", "lorebook", True),
+        ("5a388936", "lorebook", True),
+        ("9a716a49", "lorebook", True),
+        ("2211daf0", "advanced", True),
     ]
-    assert scripts[1]["creator_name"] == "dezea"
+    assert scripts[0]["creator_name"] == "Nyazen"
+    assert data["character_book"] == native
+    assert [r.key for r in lorebook_filter.refs(data)] == [
+        f"jai:{s['id']}" for s in native["extensions"]["jai_sources"]
+    ]
 
 
 # ---------------------------------------------------------------------------
