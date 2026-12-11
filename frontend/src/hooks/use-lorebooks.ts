@@ -18,19 +18,35 @@ export function useLorebooks() {
 }
 
 /**
- * Switch one lorebook on or off for every downloaded card. Optimistic: the row
- * flips at once and flips back if the write fails, since the list can be a few
- * hundred rows long and a refetch per click would make each one visibly lag.
+ * Optimistic edits to the cached list: applied at once, rolled back if the
+ * write fails, and refetched either way. The list can be a few hundred rows
+ * long and a refetch per click would make each switch visibly lag.
  */
-export function useSetLorebookEnabled() {
+function useOptimisticList<Vars>(
+  write: (vars: Vars) => Promise<void>,
+  apply: (list: LorebookList, vars: Vars) => LorebookList,
+) {
   const client = useQueryClient()
-  return useMutation<
-    void,
-    Error,
-    { lorebook: Lorebook; enabled: boolean },
-    { previous?: LorebookList }
-  >({
-    mutationFn: async ({ lorebook, enabled }) => {
+  return useMutation<void, Error, Vars, { previous?: LorebookList }>({
+    mutationFn: write,
+    onMutate: async (vars) => {
+      await client.cancelQueries({ queryKey: KEY })
+      const previous = client.getQueryData<LorebookList>(KEY)
+      if (previous)
+        client.setQueryData<LorebookList>(KEY, apply(previous, vars))
+      return { previous }
+    },
+    onError: (_error, _vars, context) => {
+      if (context?.previous) client.setQueryData(KEY, context.previous)
+    },
+    onSettled: () => void client.invalidateQueries({ queryKey: KEY }),
+  })
+}
+
+/** Switch one lorebook on or off for every downloaded card. */
+export function useSetLorebookEnabled() {
+  return useOptimisticList<{ lorebook: Lorebook; enabled: boolean }>(
+    async ({ lorebook, enabled }) => {
       await unwrap(
         apiClient.PUT('/api/v1/lorebooks/{source}/{lorebook_id}', {
           params: {
@@ -41,23 +57,28 @@ export function useSetLorebookEnabled() {
         'could not save the lorebook switch',
       )
     },
-    onMutate: async ({ lorebook, enabled }) => {
-      await client.cancelQueries({ queryKey: KEY })
-      const previous = client.getQueryData<LorebookList>(KEY)
-      if (previous) {
-        const lorebooks = previous.lorebooks.map((row) =>
-          row.key === lorebook.key ? { ...row, enabled } : row,
-        )
-        client.setQueryData<LorebookList>(KEY, {
-          lorebooks,
-          disabled: previous.disabled + (enabled ? -1 : 1),
-        })
-      }
-      return { previous }
+    (list, { lorebook, enabled }) => ({
+      ...list,
+      lorebooks: list.lorebooks.map((row) =>
+        row.key === lorebook.key ? { ...row, enabled } : row,
+      ),
+      disabled: list.disabled + (enabled ? -1 : 1),
+    }),
+  )
+}
+
+/**
+ * Switch the NSFW filter -- every entry whose trigger words are sex content
+ * left out of every downloaded card -- on or off.
+ */
+export function useSetNsfwFilter() {
+  return useOptimisticList<boolean>(
+    async (enabled) => {
+      await unwrap(
+        apiClient.PUT('/api/v1/lorebooks/nsfw-filter', { body: { enabled } }),
+        'could not save the NSFW filter',
+      )
     },
-    onError: (_error, _vars, context) => {
-      if (context?.previous) client.setQueryData(KEY, context.previous)
-    },
-    onSettled: () => void client.invalidateQueries({ queryKey: KEY }),
-  })
+    (list, enabled) => ({ ...list, nsfw_filter: enabled }),
+  )
 }

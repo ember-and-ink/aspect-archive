@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 
 from aspect.state.lorebook_toggles import LorebookToggles
+from aspect.state.lorebook_toggles import Switches
 from aspect.state.lorebook_toggles import TogglesError
 
 
@@ -35,3 +36,28 @@ def test_a_damaged_file_raises_rather_than_reading_as_all_on(tmp_path: Path):
 def test_blank_key_is_refused(tmp_path: Path):
     with pytest.raises(TogglesError):
         LorebookToggles(tmp_path / "x.json").set_enabled("  ", False)
+
+
+def test_nsfw_filter_is_off_until_set_and_keeps_the_disabled_list(tmp_path: Path):
+    store = LorebookToggles(tmp_path / "disabled_lorebooks.json")
+    assert store.switches().nsfw_filter is False
+    store.set_enabled("jai:a", False)
+    store.set_nsfw_filter(True)
+    assert LorebookToggles(store.path).switches() == Switches(frozenset({"jai:a"}), True)
+    store.set_enabled("jai:b", False)
+    assert LorebookToggles(store.path).switches() == Switches(frozenset({"jai:a", "jai:b"}), True)
+    store.set_nsfw_filter(False)
+    assert LorebookToggles(store.path).switches() == Switches(frozenset({"jai:a", "jai:b"}), False)
+
+
+def test_a_file_from_before_the_filter_reads_as_filter_off(tmp_path: Path):
+    path = tmp_path / "disabled_lorebooks.json"
+    path.write_text('{"disabled": ["jai:a"]}')
+    assert LorebookToggles(path).switches() == Switches(frozenset({"jai:a"}), False)
+
+
+def test_a_damaged_filter_flag_raises(tmp_path: Path):
+    path = tmp_path / "disabled_lorebooks.json"
+    path.write_text('{"disabled": [], "nsfw_filter": "yes"}')
+    with pytest.raises(TogglesError):
+        LorebookToggles(path).switches()

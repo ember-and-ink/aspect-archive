@@ -349,13 +349,15 @@ export interface paths {
          *
          *     The one exception: a card carrying a lorebook that is switched off
          *     (`aspect.api.v1.lorebooks`) comes out with that lorebook's entries cut from
-         *     its embedded book. Only the text chunks are rewritten, the pixels are the
-         *     file's own, and the card on disk is never touched.
+         *     its embedded book -- and, with the NSFW filter on, without the entries
+         *     `aspect.cards.nsfw_entries` flags too. Only the text chunks are rewritten,
+         *     the pixels are the file's own, and the card on disk is never touched.
          *
          *     `no-cache` on both paths, because flipping a switch changes what this URL
          *     returns while the file's own validator stays the same: the browser has to
-         *     ask every time, and the filtered ETag carries which lorebooks were cut so a
-         *     304 is only ever answered for the same cut.
+         *     ask every time, and the filtered ETag carries which lorebooks were cut (and
+         *     whether the filter ran, and on which term list) so a 304 is only ever
+         *     answered for the same cut.
          */
         get: operations["get_character_png_api_v1_characters__card_id__png_get"];
         put?: never;
@@ -1449,6 +1451,23 @@ export interface paths {
         /** Every lorebook the archive's cards carry */
         get: operations["list_lorebooks_api_v1_lorebooks_get"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/lorebooks/nsfw-filter": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Leave entries triggered by sex content out of every downloaded card */
+        put: operations["set_nsfw_filter_api_v1_lorebooks_nsfw_filter_put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -3132,6 +3151,21 @@ export interface components {
              * @description How many lorebooks are switched off, including any no card carries any more.
              */
             disabled: number;
+            /**
+             * Nsfw Filter
+             * @description Whether entries whose trigger words are sex content are left out of downloaded cards.
+             */
+            nsfw_filter: boolean;
+            /**
+             * Nsfw Entries
+             * @description How many entries the NSFW filter takes out beyond the switched-off lorebooks, on or off.
+             */
+            nsfw_entries: number;
+            /**
+             * Nsfw Cards
+             * @description How many cards carry at least one of those entries.
+             */
+            nsfw_cards: number;
         };
         /**
          * MediaBytesOut
@@ -3578,6 +3612,16 @@ export interface components {
             name: string;
             /** Reason */
             reason: string;
+        };
+        /** NsfwFilterIn */
+        NsfwFilterIn: {
+            /** Enabled */
+            enabled: boolean;
+        };
+        /** NsfwFilterOut */
+        NsfwFilterOut: {
+            /** Enabled */
+            enabled: boolean;
         };
         /**
          * ProxyStatusOut
@@ -5932,6 +5976,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LorebooksOut"];
+                };
+            };
+        };
+    };
+    set_nsfw_filter_api_v1_lorebooks_nsfw_filter_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NsfwFilterIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NsfwFilterOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

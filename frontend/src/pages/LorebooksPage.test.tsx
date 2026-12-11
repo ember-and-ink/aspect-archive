@@ -1,7 +1,7 @@
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
 import userEvent from '@testing-library/user-event'
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import { server } from '@/test/msw-server'
 import { renderApp } from '@/test/render'
 import { LorebooksPage } from './LorebooksPage'
@@ -36,11 +36,15 @@ const rows = [
   },
 ]
 
+// Production's reach at the time of writing (2026-12-11): what the filter takes
+// out beyond the switched-off lorebooks.
+const nsfwOff = { nsfw_filter: false, nsfw_entries: 517, nsfw_cards: 130 }
+
 describe('LorebooksPage', () => {
   it('lists each lorebook with its counts, and an untitled one by its entries', async () => {
     server.use(
       http.get('*/api/v1/lorebooks', () =>
-        HttpResponse.json({ lorebooks: rows, disabled: 1 }),
+        HttpResponse.json({ lorebooks: rows, disabled: 1, ...nsfwOff }),
       ),
     )
     renderApp(<LorebooksPage />, { route: '/lore' })
@@ -67,6 +71,7 @@ describe('LorebooksPage', () => {
         HttpResponse.json({
           lorebooks: current,
           disabled: current.filter((row) => !row.enabled).length,
+          ...nsfwOff,
         }),
       ),
       http.put(
@@ -125,12 +130,12 @@ describe('LorebooksPage', () => {
     ]
     server.use(
       http.get('*/api/v1/lorebooks', () =>
-        HttpResponse.json({ lorebooks: list, disabled: 0 }),
+        HttpResponse.json({ lorebooks: list, disabled: 0, ...nsfwOff }),
       ),
     )
     renderApp(<LorebooksPage />, { route: '/lore' })
     const titles = () =>
-      screen
+      within(screen.getByRole('list'))
         .getAllByRole('switch')
         .map((el) => el.getAttribute('aria-label')?.replace(/: (on|off)$/, ''))
 
@@ -157,5 +162,46 @@ describe('LorebooksPage', () => {
       'Untitled lorebook',
       'Brookside Academy',
     ])
+  })
+
+  it('the NSFW filter switch saves and says what it leaves out', async () => {
+    const puts: unknown[] = []
+    let filter = false
+    server.use(
+      http.get('*/api/v1/lorebooks', () =>
+        HttpResponse.json({
+          lorebooks: rows,
+          disabled: 1,
+          ...nsfwOff,
+          nsfw_filter: filter,
+        }),
+      ),
+      http.put('*/api/v1/lorebooks/nsfw-filter', async ({ request }) => {
+        const body = (await request.json()) as { enabled: boolean }
+        puts.push(body)
+        filter = body.enabled
+        return HttpResponse.json(body)
+      }),
+    )
+    renderApp(<LorebooksPage />, { route: '/lore' })
+
+    expect(
+      await screen.findByText(
+        'Would leave out 517 entries on 130 cards beyond the switched-off lorebooks',
+      ),
+    ).toBeInTheDocument()
+    await userEvent.click(
+      screen.getByRole('switch', { name: 'NSFW entry filter: off' }),
+    )
+
+    await waitFor(() => expect(puts).toEqual([{ enabled: true }]))
+    expect(
+      await screen.findByText(
+        'Leaving out 517 entries on 130 cards beyond the switched-off lorebooks',
+      ),
+    ).toBeInTheDocument()
+    expect(screen.getByText('on for every download')).toBeInTheDocument()
+    // The lorebook switches are untouched by it.
+    expect(screen.getByText('2 lorebooks · 1 off')).toBeInTheDocument()
   })
 })

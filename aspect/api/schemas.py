@@ -970,6 +970,13 @@ class LorebookOut(BaseModel):
 class LorebooksOut(BaseModel):
     lorebooks: list[LorebookOut]
     disabled: int = Field(description="How many lorebooks are switched off, including any no card carries any more.")
+    nsfw_filter: bool = Field(
+        description="Whether entries whose trigger words are sex content are left out of downloaded cards."
+    )
+    nsfw_entries: int = Field(
+        description="How many entries the NSFW filter takes out beyond the switched-off lorebooks, on or off."
+    )
+    nsfw_cards: int = Field(description="How many cards carry at least one of those entries.")
 
 
 class LorebookToggleIn(BaseModel):
@@ -978,4 +985,12 @@ class LorebookToggleIn(BaseModel):
 
 class LorebookToggleOut(BaseModel):
     key: str
+    enabled: bool
+
+
+class NsfwFilterIn(BaseModel):
+    enabled: bool
+
+
+class NsfwFilterOut(BaseModel):
     enabled: bool
