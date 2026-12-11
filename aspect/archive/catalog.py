@@ -44,6 +44,7 @@ from pathlib import Path
 from typing import Any
 
 from aspect.cards import dates
+from aspect.cards import lorebook_filter
 from aspect.cards import pngtools
 from aspect.cards.naming import id_fragment
 from aspect.config import settings
@@ -123,6 +124,12 @@ class CardSummary:
     character_version: str = ""
     greeting_count: int = 0
     lore_entry_count: int = 0
+    # The lorebooks the card's book was folded from, where the card records them
+    # and they tile its entries exactly (`aspect.cards.lorebook_filter.refs`).
+    # Held here because the Lorebooks list aggregates them across every card and
+    # each download checks them against the switched-off set; a few short
+    # strings per card, on the ~400 that have any.
+    lorebooks: tuple[lorebook_filter.LoreRef, ...] = field(default=(), compare=False, repr=False)
     description_chars: int = 0
     # Characters across the five fields that make up a card's prompt --
     # description, personality, scenario, first_mes, system_prompt. A count, not
@@ -242,6 +249,7 @@ def summarize_data(data: dict[str, Any], outer: dict[str, Any] | None = None) ->
         "greeting_count": (1 if _text(data.get("first_mes")) else 0)
         + len(_string_list(data.get("alternate_greetings"))),
         "lore_entry_count": _lore_entry_count(data),
+        "lorebooks": lorebook_filter.refs(data),
         "description_chars": len(_text(data.get("description"))),
         "prompt_chars": sum(len(_text(data.get(f))) for f in _PROMPT_FIELDS),
         "has_creator_notes": bool(_text(data.get("creator_notes")).strip()),

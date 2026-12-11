@@ -14,7 +14,7 @@ browser client calls these routes as they are.
 The routes are grouped by resource across `characters`, `galleries` (which
 also serves `expressions` -- the two share one parameterised implementation,
 see `aspect.api.v1.galleries`), `media`, `system`, `network`, `userscripts`,
-`discover`, `duplicates` and `auth`; anything two of them need lives in `_shared`.
+`discover`, `duplicates`, `auth` and `lorebooks`; anything two of them need lives in `_shared`.
 They are assembled onto one router here, in the order they were registered
 when this was a single module.
 """
@@ -27,6 +27,7 @@ from aspect.api.v1 import characters
 from aspect.api.v1 import discover
 from aspect.api.v1 import duplicates
 from aspect.api.v1 import galleries
+from aspect.api.v1 import lorebooks
 from aspect.api.v1 import media
 from aspect.api.v1 import network
 from aspect.api.v1 import system
@@ -46,3 +47,5 @@ router.include_router(discover.router)
 router.include_router(duplicates.router)
 # The login gate: session/login/logout, and Settings -> Security.
 router.include_router(auth.router)
+# Lorebooks: the list, and the switch that leaves one out of downloaded cards.
+router.include_router(lorebooks.router)

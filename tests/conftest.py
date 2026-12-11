@@ -168,6 +168,11 @@ def archive_dirs(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> dict[str, P
     # their own archive behind a password only the test knew.
     dirs["security"] = tmp_path / "security.json"
     monkeypatch.setattr(settings, "security_file", dirs["security"])
+    # And for the lorebook switches, which every card download reads: a test
+    # toggling the real file would silently strip lorebooks from the
+    # developer's own exports.
+    dirs["disabled_lorebooks"] = tmp_path / "disabled_lorebooks.json"
+    monkeypatch.setattr(settings, "disabled_lorebooks_file", dirs["disabled_lorebooks"])
     # The index and the thumbnail store are process-wide singletons bound at
     # import time; both have to be re-pointed or a test reads the real 3 GB
     # archive on the developer's machine and passes for the wrong reason.

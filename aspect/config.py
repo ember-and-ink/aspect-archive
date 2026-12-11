@@ -84,6 +84,10 @@ class Settings(BaseSettings):
     # settings key because the settings blob is served whole to the browser and
     # replaced whole by it. See aspect/state/security.py.
     security_file: Path = ROOT / "data" / "security.json"
+    # The lorebooks switched off for export: left out of every downloaded card,
+    # kept in the cards on disk. User data, not a cache -- back it up with the
+    # cards. See aspect/state/lorebook_toggles.py.
+    disabled_lorebooks_file: Path = ROOT / "data" / "disabled_lorebooks.json"
 
     # Server-side working state, kept beside the archive rather than inside it:
     # `data/` is the one directory that has to be mounted (and backed up), and

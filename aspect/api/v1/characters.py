@@ -10,6 +10,7 @@ every write is atomic, and nothing is ever unlinked.
 from __future__ import annotations
 
 import copy
+import hashlib
 import html
 import logging
 import os
@@ -51,6 +52,7 @@ from aspect.api.schemas import GalleryOut
 from aspect.api.schemas import TagsApplyIn
 from aspect.api.schemas import TagsApplyOut
 from aspect.api.v1 import _shared
+from aspect.api.v1 import lorebooks as v1_lorebooks
 from aspect.api.v1 import media as v1_media
 from aspect.archive import catalog
 from aspect.cards import avatar_refetch
@@ -58,6 +60,7 @@ from aspect.cards import edit
 from aspect.cards import forks
 from aspect.cards import gallery
 from aspect.cards import intake
+from aspect.cards import lorebook_filter
 from aspect.cards.naming import id_fragment
 from aspect.config import settings
 from aspect.media import expressions
@@ -1093,14 +1096,46 @@ def get_character_png(card_id: str, request: Request) -> Response:
     """The card file itself, bytes for byte -- the V3 tEXt chunks intact, so what
     comes out of here imports into SillyTavern directly. This is the single-card
     export; no re-encoding happens anywhere in the path, because re-encoding is
-    what would strip the card."""
+    what would strip the card.
+
+    The one exception: a card carrying a lorebook that is switched off
+    (`aspect.api.v1.lorebooks`) comes out with that lorebook's entries cut from
+    its embedded book. Only the text chunks are rewritten, the pixels are the
+    file's own, and the card on disk is never touched.
+
+    `no-cache` on both paths, because flipping a switch changes what this URL
+    returns while the file's own validator stays the same: the browser has to
+    ask every time, and the filtered ETag carries which lorebooks were cut so a
+    304 is only ever answered for the same cut."""
     idx = _shared.index()
     record = _shared.require(idx, card_id)
+    path = idx.root / record.filename
+    disabled = v1_lorebooks.disabled_or_500()
+    cut = sorted(ref.key for ref in record.lorebooks if ref.key in disabled)
+    if cut:
+        try:
+            raw = path.read_bytes()
+            st = path.stat()
+        except OSError as exc:
+            raise HTTPException(status_code=404, detail=f"{record.filename} is not on disk") from exc
+        body, removed = lorebook_filter.filter_png(raw, disabled)
+        if removed:
+            digest = hashlib.sha1("\n".join(cut).encode()).hexdigest()[:12]
+            headers = {
+                "ETag": f'"{st.st_mtime_ns:x}-{st.st_size:x}-{digest}"',
+                "Cache-Control": "no-cache",
+                "Content-Disposition": _shared.content_disposition(record.filename),
+                "X-Lorebook-Entries-Removed": str(removed),
+            }
+            if headers["ETag"] in [t.strip() for t in (request.headers.get("if-none-match") or "").split(",")]:
+                return Response(status_code=304, headers=headers)
+            return Response(content=body, media_type="image/png", headers=headers)
     return _shared.serve_file(
-        idx.root / record.filename,
+        path,
         media_type="image/png",
         request=request,
         download_as=record.filename,
+        cache_control="no-cache",
     )
 
 
