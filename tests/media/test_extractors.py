@@ -240,7 +240,7 @@ def test_a_gone_album_does_not_sink_the_rest():
     assert [i.url for i in images] == ["https://files.catbox.moe/ok.png"]
 
 
-_MEGA_FOLDER = "https://mega.nz/folder/OMNjkBoC#TdpAKJWbY7_MtGUiDQGHdQ"
+_MEGA_FOLDER = "https://mega.nz/folder/FAKEfold#AAAAAAAAAAAAAAAAAAAAAA"
 
 
 def test_a_taken_down_mega_folder_is_gone():
@@ -271,8 +271,8 @@ def _dezea_handler(requested: list[str]):
     """Serves the real `/api/gens/...` captures; any other path gets the real
     404 body."""
     captures = {
-        "/api/gens/asuka-morikawa": "api_gens_asuka-morikawa.json",
-        "/api/gens/asuka-morikawa/nsfw": "api_gens_asuka-morikawa__nsfw.json",
+        "/api/gens/example-character": "api_gens_example-character.json",
+        "/api/gens/example-character/nsfw": "api_gens_example-character__nsfw.json",
     }
 
     def handler(request: httpx.Request) -> httpx.Response:
@@ -288,16 +288,16 @@ def _dezea_handler(requested: list[str]):
 @pytest.mark.parametrize(
     ("url", "matches"),
     [
-        ("https://dezea.cat/gens/asuka-morikawa", True),
-        ("https://dezea.cat/gens/sekhra/dhura", True),
-        ("https://dezea.cat/gens/sekhra/", True),
+        ("https://dezea.cat/gens/example-character", True),
+        ("https://dezea.cat/gens/example-group/member", True),
+        ("https://dezea.cat/gens/example-group/", True),
         # The whole site, not one character's gallery.
         ("https://dezea.cat/gens", False),
         ("https://dezea.cat/publisher", False),
         # Single images belong to the embedded phase.
-        ("https://dezea.cat/gens/file/Asuka%20Morikawa/01b57ca971ec48ab7e0443f4df9868e8.jpg", False),
-        ("https://dezea.cat/gens/thumb/static/906e01a1594cb8cdc91aa65513ba73e0.jpg", False),
-        ("https://dezea.cat/gens/asuka-morikawa/01b57ca971ec48ab7e0443f4df9868e8.jpg", False),
+        ("https://dezea.cat/gens/file/Example%20Character/00000000000000000000000000000001.jpg", False),
+        ("https://dezea.cat/gens/thumb/static/00000000000000000000000000000002.jpg", False),
+        ("https://dezea.cat/gens/example-character/00000000000000000000000000000001.jpg", False),
     ],
 )
 def test_dezea_matches_gallery_folders_only(url, matches):
@@ -306,21 +306,21 @@ def test_dezea_matches_gallery_folders_only(url, matches):
 
 
 def test_dezea_walks_subfolders_and_returns_full_size_files():
-    """Asuka's gallery is 32 images plus an NSFW subfolder of 23 -- the link
+    """The captured gallery is 32 images plus an NSFW subfolder of 23 -- the link
     means both. `file_url` is the original (the 1,790,488-byte JPEG the
     listing declares), not `thumbnail_url`."""
     requested: list[str] = []
     with _client(_dezea_handler(requested)) as client:
-        images = extractors.resolve_gallery_url(client, "https://dezea.cat/gens/asuka-morikawa")
+        images = extractors.resolve_gallery_url(client, "https://dezea.cat/gens/example-character")
 
     assert images is not None
     assert len(images) == 55
     assert images[0] == extractors.GalleryImage(
-        "https://dezea.cat/gens/file/Asuka%20Morikawa/01b57ca971ec48ab7e0443f4df9868e8.jpg",
-        "01b57ca971ec48ab7e0443f4df9868e8.jpg",
+        "https://dezea.cat/gens/file/Example%20Character/00000000000000000000000000000001.jpg",
+        "00000000000000000000000000000001.jpg",
     )
-    assert any("/Asuka%20Morikawa/NSFW/" in image.url for image in images)
-    assert requested == ["/api/gens/asuka-morikawa", "/api/gens/asuka-morikawa/nsfw"]
+    assert any("/Example%20Character/NSFW/" in image.url for image in images)
+    assert requested == ["/api/gens/example-character", "/api/gens/example-character/nsfw"]
 
 
 def test_a_removed_dezea_gallery_is_gone():

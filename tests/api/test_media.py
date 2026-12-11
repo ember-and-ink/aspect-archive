@@ -977,7 +977,7 @@ def test_broken_visits_only_cards_with_broken_entries(
     assert all(c["gallery_dir"].name == "Abbie_kzbYR2QbpncC" for c in stub_download_item)
 
 
-_MEGA_FOLDER = "https://mega.nz/folder/b8gSmDrT#dwSWv0XiDou68s8hrC64RQ"
+_MEGA_FOLDER = "https://mega.nz/folder/FAKEfold#AAAAAAAAAAAAAAAAAAAAAA"
 
 
 @pytest.fixture
@@ -992,8 +992,8 @@ def one_mega_folder_per_card(monkeypatch):
         media_extractors,
         "resolve_gallery_url",
         lambda client_, url: [
-            media_extractors.GalleryImage("mega://b8gSmDrT/a", "a.png"),
-            media_extractors.GalleryImage("mega://b8gSmDrT/b", "b.png"),
+            media_extractors.GalleryImage("mega://FAKEfold/a", "a.png"),
+            media_extractors.GalleryImage("mega://FAKEfold/b", "b.png"),
         ],
     )
     fail: set[str] = set()
@@ -1018,7 +1018,7 @@ def test_an_album_with_a_failed_image_stays_due_until_it_downloads(client, popul
     fail, calls = one_mega_folder_per_card
     gallery_dir = populated_archive["galleries"] / "Abbie_kzbYR2QbpncC"
 
-    fail.add("mega://b8gSmDrT/b")
+    fail.add("mega://FAKEfold/b")
     first = _poll_job(client, _submit_batch(client))
     assert first["cards_skipped"] == 0
     assert _MEGA_FOLDER not in media_manifest.load_manifest(gallery_dir).get("sources", {})
@@ -1027,7 +1027,7 @@ def test_an_album_with_a_failed_image_stays_due_until_it_downloads(client, popul
     calls.clear()
     second = _poll_job(client, _submit_batch(client))
     assert second["cards_skipped"] == 0
-    assert "mega://b8gSmDrT/b" in calls
+    assert "mega://FAKEfold/b" in calls
     assert media_manifest.load_manifest(gallery_dir)["sources"][_MEGA_FOLDER]["st"] == media_manifest.SOURCE_DONE
 
     third = _poll_job(client, _submit_batch(client))
@@ -1044,7 +1044,7 @@ def test_a_failed_image_withdraws_an_albums_earlier_done(client, populated_archi
     media_manifest.record_source(manifest, _MEGA_FOLDER, "mega", media_manifest.SOURCE_DONE, count=2)
     media_manifest.save_manifest(gallery_dir, manifest)
 
-    fail.add("mega://b8gSmDrT/a")
+    fail.add("mega://FAKEfold/a")
     resp = client.post("/api/v1/media/jobs", json={"card_id": "Abbie_0d162f5f.png", "discover": True})
     _poll_job(client, resp.json()["job_id"])
 

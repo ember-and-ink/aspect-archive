@@ -1,0 +1,386 @@
+{
+ "breadcrumbs": [
+  {
+   "name": "Gens",
+   "path": "",
+   "public_path": "",
+   "url": "/gens"
+  },
+  {
+   "name": "Example Character",
+   "path": "Example Character",
+   "public_path": "example-character",
+   "url": "/gens/example-character"
+  }
+ ],
+ "files": [
+  {
+   "file_url": "/gens/file/Example%20Character/00000000000000000000000000000001.jpg",
+   "modified": 1795609961.9528334,
+   "name": "00000000000000000000000000000001.jpg",
+   "path": "Example Character/00000000000000000000000000000001.jpg",
+   "public_path": "example-character/00000000000000000000000000000001.jpg",
+   "size": 1790488,
+   "thumbnail_url": "/gens/thumb/static/0000000000000000000000000000000000000000000000000000000000000002-1795609961952833500-1790488.jpg",
+   "type": "JPEG image",
+   "url": "/gens/example-character/00000000000000000000000000000001.jpg"
+  },
+  {
+   "file_url": "/gens/file/Example%20Character/00000000000000000000000000000003.jpg",
+   "modified": 1795609979.0258608,
+   "name": "00000000000000000000000000000003.jpg",
+   "path": "Example Character/00000000000000000000000000000003.jpg",
+   "public_path": "example-character/00000000000000000000000000000003.jpg",
+   "size": 1745060,
+   "thumbnail_url": "/gens/thumb/static/0000000000000000000000000000000000000000000000000000000000000004-1795609979025860900-1745060.jpg",
+   "type": "JPEG image",
+   "url": "/gens/example-character/00000000000000000000000000000003.jpg"
+  },
+  {
+   "file_url": "/gens/file/Example%20Character/00000000000000000000000000000005.jpg",
+   "modified": 1795609975.5708356,
+   "name": "00000000000000000000000000000005.jpg",
+   "path": "Example Character/00000000000000000000000000000005.jpg",
+   "public_path": "example-character/00000000000000000000000000000005.jpg",
+   "size": 2141519,
+   "thumbnail_url": "/gens/thumb/static/0000000000000000000000000000000000000000000000000000000000000006-1795609975570835600-2141519.jpg",
+   "type": "JPEG image",
+   "url": "/gens/example-character/00000000000000000000000000000005.jpg"
+  },
+  {
+   "file_url": "/gens/file/Example%20Character/00000000000000000000000000000007.jpg",
+   "modified": 1795609973.04643,
+   "name": "00000000000000000000000000000007.jpg",
+   "path": "Example Character/00000000000000000000000000000007.jpg",
+   "public_path": "example-character/00000000000000000000000000000007.jpg",
+   "size": 1865795,
+   "thumbnail_url": "/gens/thumb/static/0000000000000000000000000000000000000000000000000000000000000008-1795609973046430200-1865795.jpg",
+   "type": "JPEG image",
+   "url": "/gens/example-character/00000000000000000000000000000007.jpg"
+  },
+  {
+   "file_url": "/gens/file/Example%20Character/00000000000000000000000000000009.jpg",
+   "modified": 1795609986.1541626,
+   "name": "00000000000000000000000000000009.jpg",
+   "path": "Example Character/00000000000000000000000000000009.jpg",
+   "public_path": "example-character/00000000000000000000000000000009.jpg",
+   "size": 1884859,
+   "thumbnail_url": "/gens/thumb/static/000000000000000000000000000000000000000000000000000000000000000a-1795609986154162700-1884859.jpg",
+   "type": "JPEG image",
+   "url": "/gens/example-character/00000000000000000000000000000009.jpg"
+  },
+  {
+   "file_url": "/gens/file/Example%20Character/0000000000000000000000000000000b.jpg",
+   "modified": 1795609954.271619,
+   "name": "0000000000000000000000000000000b.jpg",
+   "path": "Example Character/0000000000000000000000000000000b.jpg",
+   "public_path": "example-character/0000000000000000000000000000000b.jpg",
+   "size": 1904331,
+   "thumbnail_url": "/gens/thumb/static/000000000000000000000000000000000000000000000000000000000000000c-1795609954271619200-1904331.jpg",
+   "type": "JPEG image",
+   "url": "/gens/example-character/0000000000000000000000000000000b.jpg"
+  },
+  {
+   "file_url": "/gens/file/Example%20Character/0000000000000000000000000000000d.jpg",
+   "modified": 1795609987.4662662,
+   "name": "0000000000000000000000000000000d.jpg",
+   "path": "Example Character/0000000000000000000000000000000d.jpg",
+   "public_path": "example-character/0000000000000000000000000000000d.jpg",
+   "size": 1509127,
+   "thumbnail_url": "/gens/thumb/static/000000000000000000000000000000000000000000000000000000000000000e-1795609987466266100-1509127.jpg",
+   "type": "JPEG image",
+   "url": "/gens/example-character/0000000000000000000000000000000d.jpg"
+  },
+  {
+   "file_url": "/gens/file/Example%20Character/0000000000000000000000000000000f.jpg",
+   "modified": 1795609959.8107204,
+   "name": "0000000000000000000000000000000f.jpg",
+   "path": "Example Character/0000000000000000000000000000000f.jpg",
+   "public_path": "example-character/0000000000000000000000000000000f.jpg",
+   "size": 1895531,
+   "thumbnail_url": "/gens/thumb/static/0000000000000000000000000000000000000000000000000000000000000010-1795609959810720400-1895531.jpg",
+   "type": "JPEG image",
+   "url": "/gens/example-character/0000000000000000000000000000000f.jpg"
+  },
+  {
+   "file_url": "/gens/file/Example%20Character/00000000000000000000000000000011.jpg",
+   "modified": 1795609953.093158,
+   "name": "00000000000000000000000000000011.jpg",
+   "path": "Example Character/00000000000000000000000000000011.jpg",
+   "public_path": "example-character/00000000000000000000000000000011.jpg",
+   "size": 1800632,
+   "thumbnail_url": "/gens/thumb/static/0000000000000000000000000000000000000000000000000000000000000012-1795609953093158000-1800632.jpg",
+   "type": "JPEG image",
+   "url": "/gens/example-character/00000000000000000000000000000011.jpg"
+  },
+  {
+   "file_url": "/gens/file/Example%20Character/00000000000000000000000000000013.jpg",
+   "modified": 1795609971.908569,
+   "name": "00000000000000000000000000000013.jpg",
+   "path": "Example Character/00000000000000000000000000000013.jpg",
+   "public_path": "example-character/00000000000000000000000000000013.jpg",
+   "size": 1707842,
+   "thumbnail_url": "/gens/thumb/static/0000000000000000000000000000000000000000000000000000000000000014-1795609971908569200-1707842.jpg",
+   "type": "JPEG image",
+   "url": "/gens/example-character/00000000000000000000000000000013.jpg"
+  },
+  {
+   "file_url": "/gens/file/Example%20Character/00000000000000000000000000000015.jpg",
+   "modified": 1795609980.1646736,
+   "name": "00000000000000000000000000000015.jpg",
+   "path": "Example Character/00000000000000000000000000000015.jpg",
+   "public_path": "example-character/00000000000000000000000000000015.jpg",
+   "size": 1777968,
+   "thumbnail_url": "/gens/thumb/static/0000000000000000000000000000000000000000000000000000000000000016-1795609980164673500-1777968.jpg",
+   "type": "JPEG image",
+   "url": "/gens/example-character/00000000000000000000000000000015.jpg"
+  },
+  {
+   "file_url": "/gens/file/Example%20Character/00000000000000000000000000000017.jpg",
+   "modified": 1795609965.2691312,
+   "name": "00000000000000000000000000000017.jpg",
+   "path": "Example Character/00000000000000000000000000000017.jpg",
+   "public_path": "example-character/00000000000000000000000000000017.jpg",
+   "size": 1830365,
+   "thumbnail_url": "/gens/thumb/static/0000000000000000000000000000000000000000000000000000000000000018-1795609965269131200-1830365.jpg",
+   "type": "JPEG image",
+   "url": "/gens/example-character/00000000000000000000000000000017.jpg"
+  },
+  {
+   "file_url": "/gens/file/Example%20Character/00000000000000000000000000000019.jpg",
+   "modified": 1795609968.5722404,
+   "name": "00000000000000000000000000000019.jpg",
+   "path": "Example Character/00000000000000000000000000000019.jpg",
+   "public_path": "example-character/00000000000000000000000000000019.jpg",
+   "size": 1699698,
+   "thumbnail_url": "/gens/thumb/static/000000000000000000000000000000000000000000000000000000000000001a-1795609968572240400-1699698.jpg",
+   "type": "JPEG image",
+   "url": "/gens/example-character/00000000000000000000000000000019.jpg"
+  },
+  {
+   "file_url": "/gens/file/Example%20Character/0000000000000000000000000000001b.jpg",
+   "modified": 1795609982.5527315,
+   "name": "0000000000000000000000000000001b.jpg",
+   "path": "Example Character/0000000000000000000000000000001b.jpg",
+   "public_path": "example-character/0000000000000000000000000000001b.jpg",
+   "size": 2035234,
+   "thumbnail_url": "/gens/thumb/static/000000000000000000000000000000000000000000000000000000000000001c-1795609982552731600-2035234.jpg",
+   "type": "JPEG image",
+   "url": "/gens/example-character/0000000000000000000000000000001b.jpg"
+  },
+  {
+   "file_url": "/gens/file/Example%20Character/0000000000000000000000000000001d.jpg",
+   "modified": 1795609956.5164382,
+   "name": "0000000000000000000000000000001d.jpg",
+   "path": "Example Character/0000000000000000000000000000001d.jpg",
+   "public_path": "example-character/0000000000000000000000000000001d.jpg",
+   "size": 1908439,
+   "thumbnail_url": "/gens/thumb/static/000000000000000000000000000000000000000000000000000000000000001e-1795609956516438200-1908439.jpg",
+   "type": "JPEG image",
+   "url": "/gens/example-character/0000000000000000000000000000001d.jpg"
+  },
+  {
+   "file_url": "/gens/file/Example%20Character/0000000000000000000000000000001f.jpg",
+   "modified": 1795609951.9596045,
+   "name": "0000000000000000000000000000001f.jpg",
+   "path": "Example Character/0000000000000000000000000000001f.jpg",
+   "public_path": "example-character/0000000000000000000000000000001f.jpg",
+   "size": 1810517,
+   "thumbnail_url": "/gens/thumb/static/0000000000000000000000000000000000000000000000000000000000000020-1795609951959604600-1810517.jpg",
+   "type": "JPEG image",
+   "url": "/gens/example-character/0000000000000000000000000000001f.jpg"
+  },
+  {
+   "file_url": "/gens/file/Example%20Character/00000000000000000000000000000021.jpg",
+   "modified": 1795609974.218745,
+   "name": "00000000000000000000000000000021.jpg",
+   "path": "Example Character/00000000000000000000000000000021.jpg",
+   "public_path": "example-character/00000000000000000000000000000021.jpg",
+   "size": 1966756,
+   "thumbnail_url": "/gens/thumb/static/0000000000000000000000000000000000000000000000000000000000000022-1795609974218745000-1966756.jpg",
+   "type": "JPEG image",
+   "url": "/gens/example-character/00000000000000000000000000000021.jpg"
+  },
+  {
+   "file_url": "/gens/file/Example%20Character/00000000000000000000000000000023.jpg",
+   "modified": 1795609957.647058,
+   "name": "00000000000000000000000000000023.jpg",
+   "path": "Example Character/00000000000000000000000000000023.jpg",
+   "public_path": "example-character/00000000000000000000000000000023.jpg",
+   "size": 2068288,
+   "thumbnail_url": "/gens/thumb/static/0000000000000000000000000000000000000000000000000000000000000024-1795609957647058000-2068288.jpg",
+   "type": "JPEG image",
+   "url": "/gens/example-character/00000000000000000000000000000023.jpg"
+  },
+  {
+   "file_url": "/gens/file/Example%20Character/00000000000000000000000000000025.jpg",
+   "modified": 1795609983.6834953,
+   "name": "00000000000000000000000000000025.jpg",
+   "path": "Example Character/00000000000000000000000000000025.jpg",
+   "public_path": "example-character/00000000000000000000000000000025.jpg",
+   "size": 1738069,
+   "thumbnail_url": "/gens/thumb/static/0000000000000000000000000000000000000000000000000000000000000026-1795609983683495300-1738069.jpg",
+   "type": "JPEG image",
+   "url": "/gens/example-character/00000000000000000000000000000025.jpg"
+  },
+  {
+   "file_url": "/gens/file/Example%20Character/00000000000000000000000000000027.jpg",
+   "modified": 1795609955.404316,
+   "name": "00000000000000000000000000000027.jpg",
+   "path": "Example Character/00000000000000000000000000000027.jpg",
+   "public_path": "example-character/00000000000000000000000000000027.jpg",
+   "size": 1831187,
+   "thumbnail_url": "/gens/thumb/static/0000000000000000000000000000000000000000000000000000000000000028-1795609955404316000-1831187.jpg",
+   "type": "JPEG image",
+   "url": "/gens/example-character/00000000000000000000000000000027.jpg"
+  },
+  {
+   "file_url": "/gens/file/Example%20Character/00000000000000000000000000000029.jpg",
+   "modified": 1795609967.4312258,
+   "name": "00000000000000000000000000000029.jpg",
+   "path": "Example Character/00000000000000000000000000000029.jpg",
+   "public_path": "example-character/00000000000000000000000000000029.jpg",
+   "size": 1930333,
+   "thumbnail_url": "/gens/thumb/static/000000000000000000000000000000000000000000000000000000000000002a-1795609967431225800-1930333.jpg",
+   "type": "JPEG image",
+   "url": "/gens/example-character/00000000000000000000000000000029.jpg"
+  },
+  {
+   "file_url": "/gens/file/Example%20Character/0000000000000000000000000000002b.jpg",
+   "modified": 1795609984.828428,
+   "name": "0000000000000000000000000000002b.jpg",
+   "path": "Example Character/0000000000000000000000000000002b.jpg",
+   "public_path": "example-character/0000000000000000000000000000002b.jpg",
+   "size": 1650242,
+   "thumbnail_url": "/gens/thumb/static/000000000000000000000000000000000000000000000000000000000000002c-1795609984828428100-1650242.jpg",
+   "type": "JPEG image",
+   "url": "/gens/example-character/0000000000000000000000000000002b.jpg"
+  },
+  {
+   "file_url": "/gens/file/Example%20Character/0000000000000000000000000000002d.jpg",
+   "modified": 1795609977.8031402,
+   "name": "0000000000000000000000000000002d.jpg",
+   "path": "Example Character/0000000000000000000000000000002d.jpg",
+   "public_path": "example-character/0000000000000000000000000000002d.jpg",
+   "size": 1780230,
+   "thumbnail_url": "/gens/thumb/static/000000000000000000000000000000000000000000000000000000000000002e-1795609977803140100-1780230.jpg",
+   "type": "JPEG image",
+   "url": "/gens/example-character/0000000000000000000000000000002d.jpg"
+  },
+  {
+   "file_url": "/gens/file/Example%20Character/0000000000000000000000000000002f.jpg",
+   "modified": 1795609970.7741327,
+   "name": "0000000000000000000000000000002f.jpg",
+   "path": "Example Character/0000000000000000000000000000002f.jpg",
+   "public_path": "example-character/0000000000000000000000000000002f.jpg",
+   "size": 1682076,
+   "thumbnail_url": "/gens/thumb/static/0000000000000000000000000000000000000000000000000000000000000030-1795609970774132700-1682076.jpg",
+   "type": "JPEG image",
+   "url": "/gens/example-character/0000000000000000000000000000002f.jpg"
+  },
+  {
+   "file_url": "/gens/file/Example%20Character/00000000000000000000000000000031.jpg",
+   "modified": 1795609981.299225,
+   "name": "00000000000000000000000000000031.jpg",
+   "path": "Example Character/00000000000000000000000000000031.jpg",
+   "public_path": "example-character/00000000000000000000000000000031.jpg",
+   "size": 2110344,
+   "thumbnail_url": "/gens/thumb/static/0000000000000000000000000000000000000000000000000000000000000032-1795609981299225200-2110344.jpg",
+   "type": "JPEG image",
+   "url": "/gens/example-character/00000000000000000000000000000031.jpg"
+  },
+  {
+   "file_url": "/gens/file/Example%20Character/00000000000000000000000000000033.jpg",
+   "modified": 1795609969.6273787,
+   "name": "00000000000000000000000000000033.jpg",
+   "path": "Example Character/00000000000000000000000000000033.jpg",
+   "public_path": "example-character/00000000000000000000000000000033.jpg",
+   "size": 1431081,
+   "thumbnail_url": "/gens/thumb/static/0000000000000000000000000000000000000000000000000000000000000034-1795609969627378800-1431081.jpg",
+   "type": "JPEG image",
+   "url": "/gens/example-character/00000000000000000000000000000033.jpg"
+  },
+  {
+   "file_url": "/gens/file/Example%20Character/00000000000000000000000000000035.jpg",
+   "modified": 1795609966.358946,
+   "name": "00000000000000000000000000000035.jpg",
+   "path": "Example Character/00000000000000000000000000000035.jpg",
+   "public_path": "example-character/00000000000000000000000000000035.jpg",
+   "size": 1989642,
+   "thumbnail_url": "/gens/thumb/static/0000000000000000000000000000000000000000000000000000000000000036-1795609966358946100-1989642.jpg",
+   "type": "JPEG image",
+   "url": "/gens/example-character/00000000000000000000000000000035.jpg"
+  },
+  {
+   "file_url": "/gens/file/Example%20Character/00000000000000000000000000000037.jpg",
+   "modified": 1795609976.7017524,
+   "name": "00000000000000000000000000000037.jpg",
+   "path": "Example Character/00000000000000000000000000000037.jpg",
+   "public_path": "example-character/00000000000000000000000000000037.jpg",
+   "size": 1825683,
+   "thumbnail_url": "/gens/thumb/static/0000000000000000000000000000000000000000000000000000000000000038-1795609976701752400-1825683.jpg",
+   "type": "JPEG image",
+   "url": "/gens/example-character/00000000000000000000000000000037.jpg"
+  },
+  {
+   "file_url": "/gens/file/Example%20Character/00000000000000000000000000000039.jpg",
+   "modified": 1795609964.186543,
+   "name": "00000000000000000000000000000039.jpg",
+   "path": "Example Character/00000000000000000000000000000039.jpg",
+   "public_path": "example-character/00000000000000000000000000000039.jpg",
+   "size": 1886590,
+   "thumbnail_url": "/gens/thumb/static/000000000000000000000000000000000000000000000000000000000000003a-1795609964186542900-1886590.jpg",
+   "type": "JPEG image",
+   "url": "/gens/example-character/00000000000000000000000000000039.jpg"
+  },
+  {
+   "file_url": "/gens/file/Example%20Character/0000000000000000000000000000003b.jpg",
+   "modified": 1795609958.71585,
+   "name": "0000000000000000000000000000003b.jpg",
+   "path": "Example Character/0000000000000000000000000000003b.jpg",
+   "public_path": "example-character/0000000000000000000000000000003b.jpg",
+   "size": 1938132,
+   "thumbnail_url": "/gens/thumb/static/000000000000000000000000000000000000000000000000000000000000003c-1795609958715850100-1938132.jpg",
+   "type": "JPEG image",
+   "url": "/gens/example-character/0000000000000000000000000000003b.jpg"
+  },
+  {
+   "file_url": "/gens/file/Example%20Character/0000000000000000000000000000003d.jpg",
+   "modified": 1795609960.877383,
+   "name": "0000000000000000000000000000003d.jpg",
+   "path": "Example Character/0000000000000000000000000000003d.jpg",
+   "public_path": "example-character/0000000000000000000000000000003d.jpg",
+   "size": 1490798,
+   "thumbnail_url": "/gens/thumb/static/000000000000000000000000000000000000000000000000000000000000003e-1795609960877382900-1490798.jpg",
+   "type": "JPEG image",
+   "url": "/gens/example-character/0000000000000000000000000000003d.jpg"
+  },
+  {
+   "file_url": "/gens/file/Example%20Character/0000000000000000000000000000003f.jpg",
+   "modified": 1795609963.0291803,
+   "name": "0000000000000000000000000000003f.jpg",
+   "path": "Example Character/0000000000000000000000000000003f.jpg",
+   "public_path": "example-character/0000000000000000000000000000003f.jpg",
+   "size": 1906132,
+   "thumbnail_url": "/gens/thumb/static/0000000000000000000000000000000000000000000000000000000000000040-1795609963029180200-1906132.jpg",
+   "type": "JPEG image",
+   "url": "/gens/example-character/0000000000000000000000000000003f.jpg"
+  }
+ ],
+ "folders": [
+  {
+   "modified": 1795643518.3787816,
+   "name": "NSFW",
+   "path": "Example Character/NSFW",
+   "public_path": "example-character/nsfw",
+   "thumbnail": "Example Character/NSFW/00000000000000000000000000000041.jpg",
+   "thumbnail_url": "/gens/thumb/static/0000000000000000000000000000000000000000000000000000000000000042-1795610011820012400-1726669.jpg",
+   "type": "Folder",
+   "url": "/gens/example-character/nsfw"
+  }
+ ],
+ "parent": "Example Character",
+ "path": "Example Character",
+ "public_path": "example-character",
+ "url": "/gens/example-character"
+}
