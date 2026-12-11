@@ -360,7 +360,9 @@ def _resolve_galleries(data: dict, gallery_refs: list) -> tuple[list[dict], list
                 continue
             prefix = _GALLERY_PREFIX.get(ref.handler, "extgallery")
             for image in images:
-                items.append({"url": image.url, "filename": image.filename, "prefix": prefix})
+                # `source` ties the image back to its album, so a run whose
+                # fetch of it failed can withhold the album's `done`.
+                items.append({"url": image.url, "filename": image.filename, "prefix": prefix, "source": ref.key})
             records.append(
                 {
                     "key": ref.key,

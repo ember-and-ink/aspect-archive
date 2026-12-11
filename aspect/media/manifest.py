@@ -172,6 +172,14 @@ def record_source(
     sources[key] = entry
 
 
+def forget_source(manifest: dict[str, Any], key: str) -> None:
+    """Drop whatever was recorded for one source, so the card reads as having
+    an unaccounted-for source again."""
+    sources = manifest.get("sources")
+    if isinstance(sources, dict):
+        sources.pop(key, None)
+
+
 def effective_sources(manifest: dict[str, Any], refs: Iterable[Any]) -> dict[str, Any]:
     """The ledger as the skip check should see it: what `files`/`dead` already
     prove, overlaid with what runs have explicitly recorded.

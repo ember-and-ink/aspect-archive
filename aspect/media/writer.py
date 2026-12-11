@@ -114,6 +114,13 @@ _WEBP_METHOD = 4
 # genuinely is "come back later".
 PERMANENT_HTTP = frozenset({400, 401, 402, 403, 404, 410, 451})
 
+# "Not now", said about us rather than about the URL: 429 is a rate limit, and
+# 509 is MEGA refusing transfers once this IP's quota is spent (its quota
+# resets after hours, not minutes). Neither is evidence the URL is broken, so
+# neither counts toward MAX_TRANSIENT_ATTEMPTS. Four quota hits on four days
+# used to mark a perfectly good MEGA file dead.
+QUOTA_HTTP = frozenset({429, 509})
+
 MEDIA_EXT_RE = re.compile(r"\.(png|jpg|jpeg|webp|gif|bmp|svg|avif)$", re.I)
 
 # Images only, by policy. The archive's whole output is V3 PNG cards and
@@ -716,6 +723,10 @@ async def download_item(
 
     if body is None:
         status = int(error.split(" ", 1)[1]) if error and error.startswith("HTTP ") else None
+        if status in QUOTA_HTTP:
+            # No ledger strike and no `dead` entry: this run failed, the URL
+            # didn't. The error outcome is what keeps the card due for retry.
+            return DownloadOutcome("error", url, reason=error, permanent=False)
         permanent = classify_failure(blocked=False, status=status, message=error or "")
         result = media_manifest.record_failure(
             ledger, url, permanent=permanent, status=status, message=error or "download failed"

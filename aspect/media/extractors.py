@@ -21,6 +21,9 @@ Stage 6B is that reconsideration, and the evidence is a scan of all 3,868 cards:
                                    `images2.imgbox.com/...` files, which the
                                    ordinary `embedded` phase already handles.
 
+`dezea` is one creator's own gallery site, added when she left MEGA: see
+`_fetch_dezea`.
+
 `civitai` was added later, on the same kind of evidence arriving the other way
 round: cards whose galleries silently never downloaded. It is the case that
 motivated `discovery.enumerate_sources` -- a Civitai post link is neither an
@@ -54,6 +57,8 @@ import re
 from collections.abc import Callable
 from collections.abc import Iterable
 from dataclasses import dataclass
+from urllib.parse import urljoin
+from urllib.parse import urlsplit
 
 import httpx
 
@@ -223,7 +228,13 @@ def _parse_imgbb(text: str) -> list[GalleryImage]:
 
 
 def _fetch_mega(client: httpx.Client, url: str) -> list[GalleryImage]:
-    return [GalleryImage(image.url, image.filename) for image in media_mega.extract_images(client, url)]
+    try:
+        images = media_mega.extract_images(client, url)
+    except media_mega.MegaApiError as exc:
+        if exc.code in media_mega.GONE_CODES:
+            raise GalleryGone(str(exc)) from exc
+        raise
+    return [GalleryImage(image.url, image.filename) for image in images]
 
 
 # ---- civitai ---------------------------------------------------------------
@@ -238,6 +249,48 @@ def _fetch_civitai(client: httpx.Client, url: str) -> list[GalleryImage]:
         GalleryImage(image.url, image.filename)
         for image in media_civitai.extract_images(client, url, _settings_key("civitaiApiKey"))
     ]
+
+
+# ---- dezea ------------------------------------------------------------------
+#
+# dezea (85 cards) moved her galleries off MEGA to her own site in late 2026;
+# all 71 of her MEGA folders answered -9 on 2026-12-11. Her current cards link
+# `https://dezea.cat/gens/<slug>[/<sub>...]`, an SPA whose page is the same
+# shell at every path; the gallery itself is `GET /api/gens/<same path>`, a
+# plain JSON listing of `folders` and `files`. Galleries nest (Sekhra ->
+# Dhura -> NSFW/SFW), so a link means everything below it. A missing path is
+# a real 404, which `resolve_gallery_url` already settles as gone. The page's
+# Cloudflare Turnstile gates only its ZIP download, not single files.
+
+_DEZEA_ORIGIN = "https://dezea.cat"
+# Bounds the walk, not the gallery: the largest real tree (Sekhra) is 9
+# folders, so this only ever trips on a link to something far broader.
+_DEZEA_MAX_FOLDERS = 50
+
+
+def _fetch_dezea(client: httpx.Client, url: str) -> list[GalleryImage]:
+    root = urlsplit(url).path.removeprefix("/gens/").strip("/")
+    images: list[GalleryImage] = []
+    pending, seen = [root], set()
+    while pending and len(seen) < _DEZEA_MAX_FOLDERS:
+        path = pending.pop(0)
+        if path in seen:
+            continue
+        seen.add(path)
+        response = client.get(f"{_DEZEA_ORIGIN}/api/gens/{path}")
+        response.raise_for_status()
+        data = response.json()
+        for entry in data.get("files") or []:
+            file_url = entry.get("file_url") if isinstance(entry, dict) else None
+            if isinstance(file_url, str) and file_url:
+                images.append(GalleryImage(urljoin(_DEZEA_ORIGIN, file_url), entry.get("name") or _basename(file_url)))
+        for entry in data.get("folders") or []:
+            sub = entry.get("public_path") if isinstance(entry, dict) else None
+            if isinstance(sub, str) and sub:
+                pending.append(sub)
+    if pending:
+        logger.warning("dezea gallery %s: stopped after %d folders", url, len(seen))
+    return images
 
 
 # ---- chub (first-party gallery, not a page link) -----------------------------
@@ -316,6 +369,13 @@ EXTRACTORS: tuple[Extractor, ...] = (
     Extractor("imgbb", re.compile(r"//(?:www\.)?ibb\.co(?:\.com)?/album/[a-zA-Z0-9]+"), parse=_parse_imgbb),
     Extractor("mega", re.compile(r"mega\.(?:nz|co\.nz)/folder/[A-Za-z0-9_-]+#[A-Za-z0-9_-]+"), fetch=_fetch_mega),
     Extractor("mega", re.compile(r"mega\.(?:nz|co\.nz)/#F![A-Za-z0-9_-]+![A-Za-z0-9_-]+"), fetch=_fetch_mega),
+    # Folder paths only: `/gens/file/...` and `/gens/thumb/...` are single
+    # images, and a path ending in a file name is one too.
+    Extractor(
+        "dezea",
+        re.compile(r"dezea\.cat/gens/(?!file/|thumb/)[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*/?(?:[?#]|$)"),
+        fetch=_fetch_dezea,
+    ),
     Extractor("civitai", media_civitai.URL_PATTERNS[0], fetch=_fetch_civitai),
     Extractor("civitai", media_civitai.URL_PATTERNS[1], fetch=_fetch_civitai),
 )
@@ -398,8 +458,8 @@ def resolve_gallery_url(client: httpx.Client, url: str) -> list[GalleryImage] | 
     transient nothing that must leave the card un-satisfied so the next run
     tries again.
 
-    A 404/410 is neither, and raises `GalleryGone`: the album was reached and
-    is permanently absent. Folding it into None is what kept a card with one
+    A 404/410 (or MEGA's `-9`) is neither, and raises `GalleryGone`: the
+    album was reached and is permanently absent. Folding it into None is what kept a card with one
     deleted imgchest post re-resolving every gallery it has on every
     Localize all, forever.
     """
@@ -417,6 +477,6 @@ def resolve_gallery_url(client: httpx.Client, url: str) -> list[GalleryImage] | 
             raise GalleryGone(f"HTTP {exc.response.status_code}") from exc
         logger.warning("gallery extractor %s failed on %s: %s", extractor.id, url, exc)
         return None
-    except (httpx.HTTPError, ValueError) as exc:
+    except (httpx.HTTPError, ValueError, media_mega.MegaApiError) as exc:
         logger.warning("gallery extractor %s failed on %s: %s", extractor.id, url, exc)
         return None

@@ -1,0 +1,282 @@
+{
+ "breadcrumbs": [
+  {
+   "name": "Gens",
+   "path": "",
+   "public_path": "",
+   "url": "/gens"
+  },
+  {
+   "name": "Example Character",
+   "path": "Example Character",
+   "public_path": "example-character",
+   "url": "/gens/example-character"
+  },
+  {
+   "name": "NSFW",
+   "path": "Example Character/NSFW",
+   "public_path": "example-character/nsfw",
+   "url": "/gens/example-character/nsfw"
+  }
+ ],
+ "files": [
+  {
+   "file_url": "/gens/file/Example%20Character/NSFW/00000000000000000000000000000041.jpg",
+   "modified": 1795610011.8200123,
+   "name": "00000000000000000000000000000041.jpg",
+   "path": "Example Character/NSFW/00000000000000000000000000000041.jpg",
+   "public_path": "example-character/nsfw/00000000000000000000000000000041.jpg",
+   "size": 1726669,
+   "thumbnail_url": "/gens/thumb/static/0000000000000000000000000000000000000000000000000000000000000042-1795610011820012400-1726669.jpg",
+   "type": "JPEG image",
+   "url": "/gens/example-character/nsfw/00000000000000000000000000000041.jpg"
+  },
+  {
+   "file_url": "/gens/file/Example%20Character/NSFW/00000000000000000000000000000043.jpg",
+   "modified": 1795609993.259158,
+   "name": "00000000000000000000000000000043.jpg",
+   "path": "Example Character/NSFW/00000000000000000000000000000043.jpg",
+   "public_path": "example-character/nsfw/00000000000000000000000000000043.jpg",
+   "size": 1678785,
+   "thumbnail_url": "/gens/thumb/static/0000000000000000000000000000000000000000000000000000000000000044-1795609993259157800-1678785.jpg",
+   "type": "JPEG image",
+   "url": "/gens/example-character/nsfw/00000000000000000000000000000043.jpg"
+  },
+  {
+   "file_url": "/gens/file/Example%20Character/NSFW/00000000000000000000000000000045.jpg",
+   "modified": 1795610008.3376179,
+   "name": "00000000000000000000000000000045.jpg",
+   "path": "Example Character/NSFW/00000000000000000000000000000045.jpg",
+   "public_path": "example-character/nsfw/00000000000000000000000000000045.jpg",
+   "size": 1607664,
+   "thumbnail_url": "/gens/thumb/static/0000000000000000000000000000000000000000000000000000000000000046-1795610008337617900-1607664.jpg",
+   "type": "JPEG image",
+   "url": "/gens/example-character/nsfw/00000000000000000000000000000045.jpg"
+  },
+  {
+   "file_url": "/gens/file/Example%20Character/NSFW/00000000000000000000000000000047.jpg",
+   "modified": 1795610001.5197468,
+   "name": "00000000000000000000000000000047.jpg",
+   "path": "Example Character/NSFW/00000000000000000000000000000047.jpg",
+   "public_path": "example-character/nsfw/00000000000000000000000000000047.jpg",
+   "size": 1602665,
+   "thumbnail_url": "/gens/thumb/static/0000000000000000000000000000000000000000000000000000000000000048-1795610001519746800-1602665.jpg",
+   "type": "JPEG image",
+   "url": "/gens/example-character/nsfw/00000000000000000000000000000047.jpg"
+  },
+  {
+   "file_url": "/gens/file/Example%20Character/NSFW/00000000000000000000000000000049.jpg",
+   "modified": 1795609995.643135,
+   "name": "00000000000000000000000000000049.jpg",
+   "path": "Example Character/NSFW/00000000000000000000000000000049.jpg",
+   "public_path": "example-character/nsfw/00000000000000000000000000000049.jpg",
+   "size": 1534401,
+   "thumbnail_url": "/gens/thumb/static/000000000000000000000000000000000000000000000000000000000000004a-1795609995643135100-1534401.jpg",
+   "type": "JPEG image",
+   "url": "/gens/example-character/nsfw/00000000000000000000000000000049.jpg"
+  },
+  {
+   "file_url": "/gens/file/Example%20Character/NSFW/0000000000000000000000000000004b.jpg",
+   "modified": 1795610004.8500926,
+   "name": "0000000000000000000000000000004b.jpg",
+   "path": "Example Character/NSFW/0000000000000000000000000000004b.jpg",
+   "public_path": "example-character/nsfw/0000000000000000000000000000004b.jpg",
+   "size": 1553704,
+   "thumbnail_url": "/gens/thumb/static/000000000000000000000000000000000000000000000000000000000000004c-1795610004850092600-1553704.jpg",
+   "type": "JPEG image",
+   "url": "/gens/example-character/nsfw/0000000000000000000000000000004b.jpg"
+  },
+  {
+   "file_url": "/gens/file/Example%20Character/NSFW/0000000000000000000000000000004d.jpg",
+   "modified": 1795609989.7182212,
+   "name": "0000000000000000000000000000004d.jpg",
+   "path": "Example Character/NSFW/0000000000000000000000000000004d.jpg",
+   "public_path": "example-character/nsfw/0000000000000000000000000000004d.jpg",
+   "size": 1738890,
+   "thumbnail_url": "/gens/thumb/static/000000000000000000000000000000000000000000000000000000000000004e-1795609989718221300-1738890.jpg",
+   "type": "JPEG image",
+   "url": "/gens/example-character/nsfw/0000000000000000000000000000004d.jpg"
+  },
+  {
+   "file_url": "/gens/file/Example%20Character/NSFW/0000000000000000000000000000004f.jpg",
+   "modified": 1795610002.619612,
+   "name": "0000000000000000000000000000004f.jpg",
+   "path": "Example Character/NSFW/0000000000000000000000000000004f.jpg",
+   "public_path": "example-character/nsfw/0000000000000000000000000000004f.jpg",
+   "size": 1409113,
+   "thumbnail_url": "/gens/thumb/static/0000000000000000000000000000000000000000000000000000000000000050-1795610002619612000-1409113.jpg",
+   "type": "JPEG image",
+   "url": "/gens/example-character/nsfw/0000000000000000000000000000004f.jpg"
+  },
+  {
+   "file_url": "/gens/file/Example%20Character/NSFW/00000000000000000000000000000051.jpg",
+   "modified": 1795609996.7802608,
+   "name": "00000000000000000000000000000051.jpg",
+   "path": "Example Character/NSFW/00000000000000000000000000000051.jpg",
+   "public_path": "example-character/nsfw/00000000000000000000000000000051.jpg",
+   "size": 1748571,
+   "thumbnail_url": "/gens/thumb/static/0000000000000000000000000000000000000000000000000000000000000052-1795609996780260900-1748571.jpg",
+   "type": "JPEG image",
+   "url": "/gens/example-character/nsfw/00000000000000000000000000000051.jpg"
+  },
+  {
+   "file_url": "/gens/file/Example%20Character/NSFW/00000000000000000000000000000053.jpg",
+   "modified": 1795610000.3242235,
+   "name": "00000000000000000000000000000053.jpg",
+   "path": "Example Character/NSFW/00000000000000000000000000000053.jpg",
+   "public_path": "example-character/nsfw/00000000000000000000000000000053.jpg",
+   "size": 1651445,
+   "thumbnail_url": "/gens/thumb/static/0000000000000000000000000000000000000000000000000000000000000054-1795610000324223600-1651445.jpg",
+   "type": "JPEG image",
+   "url": "/gens/example-character/nsfw/00000000000000000000000000000053.jpg"
+  },
+  {
+   "file_url": "/gens/file/Example%20Character/NSFW/00000000000000000000000000000055.jpg",
+   "modified": 1795610007.160815,
+   "name": "00000000000000000000000000000055.jpg",
+   "path": "Example Character/NSFW/00000000000000000000000000000055.jpg",
+   "public_path": "example-character/nsfw/00000000000000000000000000000055.jpg",
+   "size": 1626292,
+   "thumbnail_url": "/gens/thumb/static/0000000000000000000000000000000000000000000000000000000000000056-1795610007160814900-1626292.jpg",
+   "type": "JPEG image",
+   "url": "/gens/example-character/nsfw/00000000000000000000000000000055.jpg"
+  },
+  {
+   "file_url": "/gens/file/Example%20Character/NSFW/00000000000000000000000000000057.jpg",
+   "modified": 1795610003.7328296,
+   "name": "00000000000000000000000000000057.jpg",
+   "path": "Example Character/NSFW/00000000000000000000000000000057.jpg",
+   "public_path": "example-character/nsfw/00000000000000000000000000000057.jpg",
+   "size": 1595840,
+   "thumbnail_url": "/gens/thumb/static/0000000000000000000000000000000000000000000000000000000000000058-1795610003732829500-1595840.jpg",
+   "type": "JPEG image",
+   "url": "/gens/example-character/nsfw/00000000000000000000000000000057.jpg"
+  },
+  {
+   "file_url": "/gens/file/Example%20Character/NSFW/00000000000000000000000000000059.jpg",
+   "modified": 1795610005.993764,
+   "name": "00000000000000000000000000000059.jpg",
+   "path": "Example Character/NSFW/00000000000000000000000000000059.jpg",
+   "public_path": "example-character/nsfw/00000000000000000000000000000059.jpg",
+   "size": 1625946,
+   "thumbnail_url": "/gens/thumb/static/000000000000000000000000000000000000000000000000000000000000005a-1795610005993764000-1625946.jpg",
+   "type": "JPEG image",
+   "url": "/gens/example-character/nsfw/00000000000000000000000000000059.jpg"
+  },
+  {
+   "file_url": "/gens/file/Example%20Character/NSFW/0000000000000000000000000000005b.jpg",
+   "modified": 1795610010.6861112,
+   "name": "0000000000000000000000000000005b.jpg",
+   "path": "Example Character/NSFW/0000000000000000000000000000005b.jpg",
+   "public_path": "example-character/nsfw/0000000000000000000000000000005b.jpg",
+   "size": 1714595,
+   "thumbnail_url": "/gens/thumb/static/000000000000000000000000000000000000000000000000000000000000005c-1795610010686111200-1714595.jpg",
+   "type": "JPEG image",
+   "url": "/gens/example-character/nsfw/0000000000000000000000000000005b.jpg"
+  },
+  {
+   "file_url": "/gens/file/Example%20Character/NSFW/0000000000000000000000000000005d.jpg",
+   "modified": 1795609990.842213,
+   "name": "0000000000000000000000000000005d.jpg",
+   "path": "Example Character/NSFW/0000000000000000000000000000005d.jpg",
+   "public_path": "example-character/nsfw/0000000000000000000000000000005d.jpg",
+   "size": 1446329,
+   "thumbnail_url": "/gens/thumb/static/000000000000000000000000000000000000000000000000000000000000005e-1795609990842213000-1446329.jpg",
+   "type": "JPEG image",
+   "url": "/gens/example-character/nsfw/0000000000000000000000000000005d.jpg"
+  },
+  {
+   "file_url": "/gens/file/Example%20Character/NSFW/0000000000000000000000000000005f.jpg",
+   "modified": 1795609992.0287018,
+   "name": "0000000000000000000000000000005f.jpg",
+   "path": "Example Character/NSFW/0000000000000000000000000000005f.jpg",
+   "public_path": "example-character/nsfw/0000000000000000000000000000005f.jpg",
+   "size": 1581292,
+   "thumbnail_url": "/gens/thumb/static/0000000000000000000000000000000000000000000000000000000000000060-1795609992028701900-1581292.jpg",
+   "type": "JPEG image",
+   "url": "/gens/example-character/nsfw/0000000000000000000000000000005f.jpg"
+  },
+  {
+   "file_url": "/gens/file/Example%20Character/NSFW/00000000000000000000000000000061.jpg",
+   "modified": 1795610009.4698443,
+   "name": "00000000000000000000000000000061.jpg",
+   "path": "Example Character/NSFW/00000000000000000000000000000061.jpg",
+   "public_path": "example-character/nsfw/00000000000000000000000000000061.jpg",
+   "size": 1490113,
+   "thumbnail_url": "/gens/thumb/static/0000000000000000000000000000000000000000000000000000000000000062-1795610009469844300-1490113.jpg",
+   "type": "JPEG image",
+   "url": "/gens/example-character/nsfw/00000000000000000000000000000061.jpg"
+  },
+  {
+   "file_url": "/gens/file/Example%20Character/NSFW/00000000000000000000000000000063.jpg",
+   "modified": 1795610014.1645617,
+   "name": "00000000000000000000000000000063.jpg",
+   "path": "Example Character/NSFW/00000000000000000000000000000063.jpg",
+   "public_path": "example-character/nsfw/00000000000000000000000000000063.jpg",
+   "size": 1684870,
+   "thumbnail_url": "/gens/thumb/static/0000000000000000000000000000000000000000000000000000000000000064-1795610014164561800-1684870.jpg",
+   "type": "JPEG image",
+   "url": "/gens/example-character/nsfw/00000000000000000000000000000063.jpg"
+  },
+  {
+   "file_url": "/gens/file/Example%20Character/NSFW/00000000000000000000000000000065.jpg",
+   "modified": 1795610012.9668572,
+   "name": "00000000000000000000000000000065.jpg",
+   "path": "Example Character/NSFW/00000000000000000000000000000065.jpg",
+   "public_path": "example-character/nsfw/00000000000000000000000000000065.jpg",
+   "size": 1724742,
+   "thumbnail_url": "/gens/thumb/static/0000000000000000000000000000000000000000000000000000000000000066-1795610012966857300-1724742.jpg",
+   "type": "JPEG image",
+   "url": "/gens/example-character/nsfw/00000000000000000000000000000065.jpg"
+  },
+  {
+   "file_url": "/gens/file/Example%20Character/NSFW/00000000000000000000000000000067.jpg",
+   "modified": 1795609997.899508,
+   "name": "00000000000000000000000000000067.jpg",
+   "path": "Example Character/NSFW/00000000000000000000000000000067.jpg",
+   "public_path": "example-character/nsfw/00000000000000000000000000000067.jpg",
+   "size": 1770072,
+   "thumbnail_url": "/gens/thumb/static/0000000000000000000000000000000000000000000000000000000000000068-1795609997899508000-1770072.jpg",
+   "type": "JPEG image",
+   "url": "/gens/example-character/nsfw/00000000000000000000000000000067.jpg"
+  },
+  {
+   "file_url": "/gens/file/Example%20Character/NSFW/00000000000000000000000000000069.jpg",
+   "modified": 1795609994.5143504,
+   "name": "00000000000000000000000000000069.jpg",
+   "path": "Example Character/NSFW/00000000000000000000000000000069.jpg",
+   "public_path": "example-character/nsfw/00000000000000000000000000000069.jpg",
+   "size": 1539390,
+   "thumbnail_url": "/gens/thumb/static/000000000000000000000000000000000000000000000000000000000000006a-1795609994514350300-1539390.jpg",
+   "type": "JPEG image",
+   "url": "/gens/example-character/nsfw/00000000000000000000000000000069.jpg"
+  },
+  {
+   "file_url": "/gens/file/Example%20Character/NSFW/0000000000000000000000000000006b.jpg",
+   "modified": 1795609988.6095827,
+   "name": "0000000000000000000000000000006b.jpg",
+   "path": "Example Character/NSFW/0000000000000000000000000000006b.jpg",
+   "public_path": "example-character/nsfw/0000000000000000000000000000006b.jpg",
+   "size": 1602352,
+   "thumbnail_url": "/gens/thumb/static/000000000000000000000000000000000000000000000000000000000000006c-1795609988609582600-1602352.jpg",
+   "type": "JPEG image",
+   "url": "/gens/example-character/nsfw/0000000000000000000000000000006b.jpg"
+  },
+  {
+   "file_url": "/gens/file/Example%20Character/NSFW/0000000000000000000000000000006d.jpg",
+   "modified": 1795609999.0990663,
+   "name": "0000000000000000000000000000006d.jpg",
+   "path": "Example Character/NSFW/0000000000000000000000000000006d.jpg",
+   "public_path": "example-character/nsfw/0000000000000000000000000000006d.jpg",
+   "size": 1650865,
+   "thumbnail_url": "/gens/thumb/static/000000000000000000000000000000000000000000000000000000000000006e-1795609999099066300-1650865.jpg",
+   "type": "JPEG image",
+   "url": "/gens/example-character/nsfw/0000000000000000000000000000006d.jpg"
+  }
+ ],
+ "folders": [],
+ "parent": "Example Character",
+ "path": "Example Character/NSFW",
+ "public_path": "example-character/nsfw",
+ "url": "/gens/example-character/nsfw"
+}
