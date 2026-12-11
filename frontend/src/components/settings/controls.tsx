@@ -98,8 +98,10 @@ export function Toggle({
     >
       <span
         className={cn(
-          'absolute top-0.5 size-[16px] rounded-full bg-ground transition-transform',
-          on ? 'translate-x-[19px]' : 'translate-x-0.5',
+          // left-0 matters: without it an absolute child of a button starts
+          // from the button's centred content, not its edge.
+          'absolute top-0.5 left-0 size-[16px] rounded-full bg-ground transition-transform',
+          on ? 'translate-x-4' : 'translate-x-0.5',
         )}
       />
     </button>

@@ -6,6 +6,12 @@ the cards carrying it record it (`aspect.cards.lorebook_filter.refs`): no
 de-duplication, no versions, no browsing of entries. Two copies of the same book
 under different ids are two rows with two switches.
 
+One more switch sits beside them, not per lorebook: the NSFW filter, which
+drops every entry `aspect.cards.nsfw_entries` flags by its trigger words, from
+every card, after the switched-off lorebooks are cut. It is how the explicit
+entries mixed into otherwise useful books -- and in cards with no lorebook record
+at all -- go too.
+
 A switch never touches a card. `GET /characters/{id}/png` reads the switched-off
 set and cuts those lorebooks' entries out of the copy it sends -- see
 `aspect.api.v1.characters.get_character_png`.
@@ -29,6 +35,8 @@ from aspect.api.schemas import LorebookOut
 from aspect.api.schemas import LorebooksOut
 from aspect.api.schemas import LorebookToggleIn
 from aspect.api.schemas import LorebookToggleOut
+from aspect.api.schemas import NsfwFilterIn
+from aspect.api.schemas import NsfwFilterOut
 from aspect.api.v1 import _shared
 from aspect.archive import catalog
 from aspect.cards import lorebook_filter
@@ -44,11 +52,25 @@ def toggles() -> lorebook_toggles.LorebookToggles:
     return lorebook_toggles.LorebookToggles(settings.disabled_lorebooks_file)
 
 
-def disabled_or_500() -> frozenset[str]:
+def switches_or_500() -> lorebook_toggles.Switches:
     try:
-        return toggles().disabled()
+        return toggles().switches()
     except lorebook_toggles.TogglesError as exc:
         raise HTTPException(status_code=500, detail=f"lorebook switches unreadable: {exc}") from exc
+
+
+def nsfw_reach(idx: catalog.ArchiveIndex, disabled: frozenset[str]) -> tuple[int, int]:
+    """How many entries, on how many cards, the NSFW filter takes out that the
+    switched-off lorebooks do not already."""
+    entries = cards = 0
+    for record in idx.cards():
+        if not record.nsfw_entries:
+            continue
+        cut = [(r.start, r.start + r.entry_count) for r in record.lorebooks if r.key in disabled]
+        left = sum(1 for i in record.nsfw_entries if not any(a <= i < b for a, b in cut))
+        entries += left
+        cards += bool(left)
+    return entries, cards
 
 
 def _manifest_row(record: catalog.CardSummary, ref: lorebook_filter.LoreRef) -> dict[str, Any]:
@@ -127,8 +149,29 @@ def collect(idx: catalog.ArchiveIndex, disabled: frozenset[str]) -> list[Loreboo
 
 @router.get("/lorebooks", response_model=LorebooksOut, summary="Every lorebook the archive's cards carry")
 def list_lorebooks() -> LorebooksOut:
-    disabled = disabled_or_500()
-    return LorebooksOut(lorebooks=collect(_shared.index(), disabled), disabled=len(disabled))
+    switches = switches_or_500()
+    idx = _shared.index()
+    nsfw_entries, nsfw_cards = nsfw_reach(idx, switches.disabled)
+    return LorebooksOut(
+        lorebooks=collect(idx, switches.disabled),
+        disabled=len(switches.disabled),
+        nsfw_filter=switches.nsfw_filter,
+        nsfw_entries=nsfw_entries,
+        nsfw_cards=nsfw_cards,
+    )
+
+
+@router.put(
+    "/lorebooks/nsfw-filter",
+    response_model=NsfwFilterOut,
+    summary="Leave entries triggered by sex content out of every downloaded card",
+)
+def set_nsfw_filter(body: NsfwFilterIn) -> NsfwFilterOut:
+    try:
+        toggles().set_nsfw_filter(body.enabled)
+    except lorebook_toggles.TogglesError as exc:
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+    return NsfwFilterOut(enabled=body.enabled)
 
 
 @router.put(

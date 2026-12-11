@@ -45,6 +45,7 @@ from typing import Any
 
 from aspect.cards import dates
 from aspect.cards import lorebook_filter
+from aspect.cards import nsfw_entries
 from aspect.cards import pngtools
 from aspect.cards.naming import id_fragment
 from aspect.config import settings
@@ -130,6 +131,10 @@ class CardSummary:
     # each download checks them against the switched-off set; a few short
     # strings per card, on the ~400 that have any.
     lorebooks: tuple[lorebook_filter.LoreRef, ...] = field(default=(), compare=False, repr=False)
+    # Positions in the card's book of the entries the NSFW filter drops
+    # (`aspect.cards.nsfw_entries`), so the Lorebooks page can say what turning
+    # it on would take out without reading every card.
+    nsfw_entries: tuple[int, ...] = field(default=(), compare=False, repr=False)
     description_chars: int = 0
     # Characters across the five fields that make up a card's prompt --
     # description, personality, scenario, first_mes, system_prompt. A count, not
@@ -250,6 +255,7 @@ def summarize_data(data: dict[str, Any], outer: dict[str, Any] | None = None) ->
         + len(_string_list(data.get("alternate_greetings"))),
         "lore_entry_count": _lore_entry_count(data),
         "lorebooks": lorebook_filter.refs(data),
+        "nsfw_entries": nsfw_entries.nsfw_indices(data),
         "description_chars": len(_text(data.get("description"))),
         "prompt_chars": sum(len(_text(data.get(f))) for f in _PROMPT_FIELDS),
         "has_creator_notes": bool(_text(data.get("creator_notes")).strip()),

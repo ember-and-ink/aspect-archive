@@ -132,3 +132,69 @@ def test_download_cuts_a_switched_off_lorebook_and_leaves_the_card_alone(client,
 def test_a_damaged_switch_file_refuses_the_download(client, archive_dirs):
     archive_dirs["disabled_lorebooks"].write_text("{nope")
     assert client.get(PNG.format("Viola_04c80d79.png")).status_code == 500
+
+
+# --- the NSFW filter ------------------------------------------------------
+
+NSFW = "/api/v1/lorebooks/nsfw-filter"
+
+
+@pytest.fixture
+def explicit_client(client, archive_dirs):
+    """Adds a card with no lorebook record (a Chub import, say) carrying one
+    explicit entry among lore, and rescans so the index sees it."""
+    (archive_dirs["characters"] / "Hayley_33333333.png").write_bytes(
+        card_png(
+            "Hayley",
+            character_book={
+                "entries": [
+                    {"keys": ["Hayley"], "content": "lore"},
+                    {"keys": ["orgasm", "climax"], "content": "not lore"},
+                ]
+            },
+            extensions=jai_extensions("33333333-0000-0000-0000-000000000000"),
+        )
+    )
+    from aspect.api.v1 import _shared
+
+    _shared.index().refresh()
+    return client
+
+
+def test_filter_is_off_by_default_and_reports_its_reach(explicit_client):
+    body = explicit_client.get("/api/v1/lorebooks").json()
+    assert body["nsfw_filter"] is False
+    assert (body["nsfw_entries"], body["nsfw_cards"]) == (1, 1)
+
+
+def test_filter_round_trip(explicit_client, archive_dirs):
+    assert explicit_client.put(NSFW, json={"enabled": True}).json() == {"enabled": True}
+    assert explicit_client.get("/api/v1/lorebooks").json()["nsfw_filter"] is True
+    explicit_client.put(f"/api/v1/lorebooks/jai/{INTIMACY}", json={"enabled": False})
+    explicit_client.put(NSFW, json={"enabled": False})
+    body = explicit_client.get("/api/v1/lorebooks").json()
+    assert (body["nsfw_filter"], body["disabled"]) == (False, 1)
+
+
+def test_download_drops_flagged_entries_only_with_the_filter_on(explicit_client, archive_dirs):
+    path = archive_dirs["characters"] / "Hayley_33333333.png"
+    stored = path.read_bytes()
+    url = PNG.format("Hayley_33333333.png")
+    assert explicit_client.get(url).content == stored
+
+    explicit_client.put(NSFW, json={"enabled": True})
+    response = explicit_client.get(url)
+    assert response.headers["x-lorebook-entries-removed"] == "1"
+    _, data = envelope(response.content)
+    assert [e["content"] for e in data["character_book"]["entries"]] == ["lore"]
+    assert path.read_bytes() == stored
+    etag = response.headers["etag"]
+    assert explicit_client.get(url, headers={"If-None-Match": etag}).status_code == 304
+
+    # A card with nothing flagged is still the file itself.
+    plain = archive_dirs["characters"] / "Plain_22222222.png"
+    assert explicit_client.get(PNG.format("Plain_22222222.png")).content == plain.read_bytes()
+
+    explicit_client.put(NSFW, json={"enabled": False})
+    back = explicit_client.get(url, headers={"If-None-Match": etag})
+    assert (back.status_code, back.content) == (200, stored)

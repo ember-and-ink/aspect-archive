@@ -158,3 +158,101 @@ def test_filter_png_with_nothing_to_cut_returns_the_same_bytes():
     png = card_png("Viola", character_book=viola_book(), extensions=jai_extensions())
     out, removed = lf.filter_png(png, set())
     assert (out, removed) == (png, 0)
+
+
+# --- the NSFW pass --------------------------------------------------------
+
+# A secondary-key gate shaped on the Intimacy book's own ("Pet Play (context)").
+EXPLICIT = {"secondary_keys": ["sex", "fuck me", "cock"]}
+
+
+def viola_with_explicit_entries() -> dict[str, Any]:
+    """Viola's book with one explicit entry mixed into a lore book (Marieke, in
+    People of Northlake) and every Intimacy entry but Tails flagged."""
+    data = viola_data()
+    entries = data["character_book"]["entries"]
+    for i in (2, 5, 6, 7, 8):
+        entries[i].update(EXPLICIT)
+    return data
+
+
+def test_nsfw_pass_drops_flagged_entries_and_recounts_the_sources():
+    data = viola_with_explicit_entries()
+    out, removed = lf.without(data, set(), nsfw=True)
+    assert removed == 5
+    assert [e["name"] for e in out["character_book"]["entries"]] == [
+        "Retsu Shigakage",
+        "Zamiel",
+        "Bellweather",
+        "Northlake University",
+        "Tails",
+    ]
+    sources = out["character_book"]["extensions"]["jai_sources"]
+    assert [(s["id"], s["entry_count"]) for s in sources] == [(NORTHLAKE, 2), (BELLWEATHER, 2), (INTIMACY, 1)]
+    # Still tiles, so the switches keep working on the filtered copy.
+    assert [(r.key, r.start) for r in lf.refs(out)] == [
+        (f"jai:{NORTHLAKE}", 0),
+        (f"jai:{BELLWEATHER}", 2),
+        (f"jai:{INTIMACY}", 4),
+    ]
+    # No source went, so scan_depth is the card's own.
+    assert out["character_book"]["scan_depth"] == 5
+    assert len(data["character_book"]["entries"]) == 10
+
+
+def test_nsfw_pass_drops_a_source_it_empties():
+    data = viola_with_explicit_entries()
+    data["character_book"]["entries"][9].update(EXPLICIT)  # Tails too
+    out, removed = lf.without(data, set(), nsfw=True)
+    assert removed == 6
+    assert [s["id"] for s in out["character_book"]["extensions"]["jai_sources"]] == [NORTHLAKE, BELLWEATHER]
+    assert out["character_book"]["scan_depth"] == 5
+
+
+def test_nsfw_pass_after_the_switches_counts_each_entry_once():
+    out, removed = lf.without(viola_with_explicit_entries(), {f"jai:{INTIMACY}"}, nsfw=True)
+    assert removed == 6  # five Intimacy entries + Marieke
+    assert [(s["id"], s["entry_count"]) for s in out["character_book"]["extensions"]["jai_sources"]] == [
+        (NORTHLAKE, 2),
+        (BELLWEATHER, 2),
+    ]
+
+
+def test_nsfw_pass_reaches_cards_with_no_lorebook_record():
+    """A Chub or imported card: no `jai_sources`, so no switch can reach it."""
+    book = {
+        "name": "Hayley's book",
+        "entries": [
+            {"keys": ["Hayley"], "content": "a"},
+            {"keys": ["cum", "semen"], "content": "b"},
+            {"keys": ["vagina"], "content": "c"},
+        ],
+    }
+    data = {"name": "Hayley", "character_book": book}
+    assert lf.refs(data) == ()
+    out, removed = lf.without(data, set(), nsfw=True)
+    assert removed == 2
+    assert out["character_book"] == {"name": "Hayley's book", "entries": [{"keys": ["Hayley"], "content": "a"}]}
+
+
+def test_nsfw_pass_off_or_with_nothing_flagged_is_a_no_op():
+    data = viola_with_explicit_entries()
+    assert lf.without(data, set()) == (data, 0)
+    clean = viola_data()
+    assert lf.without(clean, set(), nsfw=True)[0] is clean
+
+
+def test_nsfw_pass_drops_the_book_when_nothing_is_left():
+    data = {"name": "x", "character_book": {"entries": [{"keys": ["orgasm"], "content": "a"}]}}
+    out, removed = lf.without(data, set(), nsfw=True)
+    assert removed == 1
+    assert "character_book" not in out
+
+
+def test_filter_png_runs_the_nsfw_pass():
+    data = viola_with_explicit_entries()
+    png = card_png("Viola", character_book=data["character_book"], extensions=jai_extensions())
+    out, removed = lf.filter_png(png, set(), nsfw=True)
+    assert removed == 5
+    assert pngtools.non_text_chunks(out) == pngtools.non_text_chunks(png)
+    assert len(envelope(out)[1]["character_book"]["entries"]) == 5

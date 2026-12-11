@@ -61,6 +61,7 @@ from aspect.cards import forks
 from aspect.cards import gallery
 from aspect.cards import intake
 from aspect.cards import lorebook_filter
+from aspect.cards import nsfw_entries
 from aspect.cards.naming import id_fragment
 from aspect.config import settings
 from aspect.media import expressions
@@ -1100,27 +1101,31 @@ def get_character_png(card_id: str, request: Request) -> Response:
 
     The one exception: a card carrying a lorebook that is switched off
     (`aspect.api.v1.lorebooks`) comes out with that lorebook's entries cut from
-    its embedded book. Only the text chunks are rewritten, the pixels are the
-    file's own, and the card on disk is never touched.
+    its embedded book -- and, with the NSFW filter on, without the entries
+    `aspect.cards.nsfw_entries` flags too. Only the text chunks are rewritten,
+    the pixels are the file's own, and the card on disk is never touched.
 
     `no-cache` on both paths, because flipping a switch changes what this URL
     returns while the file's own validator stays the same: the browser has to
-    ask every time, and the filtered ETag carries which lorebooks were cut so a
-    304 is only ever answered for the same cut."""
+    ask every time, and the filtered ETag carries which lorebooks were cut (and
+    whether the filter ran, and on which term list) so a 304 is only ever
+    answered for the same cut."""
     idx = _shared.index()
     record = _shared.require(idx, card_id)
     path = idx.root / record.filename
-    disabled = v1_lorebooks.disabled_or_500()
-    cut = sorted(ref.key for ref in record.lorebooks if ref.key in disabled)
-    if cut:
+    switches = v1_lorebooks.switches_or_500()
+    cut = sorted(ref.key for ref in record.lorebooks if ref.key in switches.disabled)
+    nsfw = switches.nsfw_filter and bool(record.nsfw_entries)
+    if cut or nsfw:
         try:
             raw = path.read_bytes()
             st = path.stat()
         except OSError as exc:
             raise HTTPException(status_code=404, detail=f"{record.filename} is not on disk") from exc
-        body, removed = lorebook_filter.filter_png(raw, disabled)
+        body, removed = lorebook_filter.filter_png(raw, switches.disabled, nsfw=nsfw)
         if removed:
-            digest = hashlib.sha1("\n".join(cut).encode()).hexdigest()[:12]
+            marks = [*cut, f"nsfw-filter:{nsfw_entries.FINGERPRINT}"] if nsfw else cut
+            digest = hashlib.sha1("\n".join(marks).encode()).hexdigest()[:12]
             headers = {
                 "ETag": f'"{st.st_mtime_ns:x}-{st.st_size:x}-{digest}"',
                 "Cache-Control": "no-cache",

@@ -4,6 +4,7 @@ import {
   type Lorebook,
   useLorebooks,
   useSetLorebookEnabled,
+  useSetNsfwFilter,
 } from '@/hooks/use-lorebooks'
 import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
@@ -52,10 +53,15 @@ function sorted(rows: Lorebook[], sort: SortKey): Lorebook[] {
  * Deliberately a flat list: one row per lorebook id, no merging of copies that
  * went by other ids, no entry browsing, no link to the cards that carry it.
  * The route is `/lore` because the server owns `/lorebooks`.
+ *
+ * Above the list sits the one switch that is not per lorebook: the NSFW
+ * filter, which leaves out every entry whose trigger words are sex content
+ * (`aspect/cards/nsfw_entries.py`) after the switched-off lorebooks are cut.
  */
 export function LorebooksPage() {
   const list = useLorebooks()
   const setEnabled = useSetLorebookEnabled()
+  const setNsfwFilter = useSetNsfwFilter()
   const [params, setParams] = useSearchParams()
   const sort: SortKey =
     SORTS.find((option) => option.key === params.get('sort'))?.key ?? 'used'
@@ -121,6 +127,18 @@ export function LorebooksPage() {
         {list.error && (
           <p className="py-16 text-center text-bad">{list.error.message}</p>
         )}
+        {list.data && (
+          <NsfwFilterRow
+            on={list.data.nsfw_filter}
+            entries={list.data.nsfw_entries}
+            cards={list.data.nsfw_cards}
+            onToggle={(enabled) =>
+              setNsfwFilter.mutate(enabled, {
+                onError: (error) => toast(error.message, 'bad'),
+              })
+            }
+          />
+        )}
         {list.data && rows.length === 0 && (
           <p className="py-16 text-center text-faint">
             No card records which lorebooks it was built from.
@@ -137,6 +155,49 @@ export function LorebooksPage() {
         </ul>
       </div>
     </>
+  )
+}
+
+function NsfwFilterRow({
+  on,
+  entries,
+  cards,
+  onToggle,
+}: {
+  on: boolean
+  entries: number
+  cards: number
+  onToggle: (enabled: boolean) => void
+}) {
+  const reach = `${entries.toLocaleString()} entr${entries === 1 ? 'y' : 'ies'} on ${cards.toLocaleString()} card${cards === 1 ? '' : 's'}`
+  return (
+    <div className="mt-4 mb-2 flex items-start gap-4 rounded-lg border border-line bg-raised px-4 py-3.5">
+      <div className="pt-0.5">
+        <Toggle
+          on={on}
+          onChange={onToggle}
+          label={`NSFW entry filter: ${on ? 'on' : 'off'}`}
+        />
+      </div>
+      <div className="min-w-0 flex-1 space-y-1">
+        <div className="flex flex-wrap items-baseline gap-x-2">
+          <span className="text-[14px] font-semibold">NSFW entry filter</span>
+          {on && (
+            <span className="text-[11.5px] font-medium text-warn">
+              on for every download
+            </span>
+          )}
+        </div>
+        <p className="text-[12.5px]">
+          Leaves out any entry whose trigger words are sex content, from every
+          card — including cards with no lorebook listed here.
+        </p>
+        <p className="text-[12px] text-faint">
+          {on ? 'Leaving out' : 'Would leave out'} {reach} beyond the
+          switched-off lorebooks
+        </p>
+      </div>
+    </div>
   )
 }
 

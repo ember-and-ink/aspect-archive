@@ -34,6 +34,7 @@ from typing import Any
 from typing import Final
 from typing import Literal
 
+from aspect.cards import nsfw_entries
 from aspect.cards import pngtools
 
 # The key namespace each lorebook id lives in. JanitorAI script ids and saucepan
@@ -85,6 +86,20 @@ def _book(data: dict[str, Any]) -> tuple[dict[str, Any], list[Any], list[Any]] |
     return book, entries, sources
 
 
+def _tiling(data: dict[str, Any]) -> tuple[list[Any], list[Any], list[int]] | None:
+    """The book's entries, its `jai_sources`, and each source's entry count --
+    when the counts add up to the book's length exactly. None when there are no
+    sources or they do not tile."""
+    parsed = _book(data)
+    if parsed is None:
+        return None
+    _book_obj, entries, sources = parsed
+    counts = [_count(s.get("entry_count")) if isinstance(s, dict) else None for s in sources]
+    if any(c is None for c in counts) or sum(c for c in counts if c is not None) != len(entries):
+        return None
+    return entries, sources, [c for c in counts if c is not None]
+
+
 def _count(value: Any) -> int | None:
     return value if isinstance(value, int) and not isinstance(value, bool) and value >= 0 else None
 
@@ -114,19 +129,15 @@ def refs(data: dict[str, Any]) -> tuple[LoreRef, ...]:
     up to its entries exactly -- the three cases where slicing by position would
     be a guess. A source with no id is still counted (so the later slices land in
     the right place) but is not returned: there is nothing to key a toggle on."""
-    parsed = _book(data)
-    if parsed is None:
+    tiling = _tiling(data)
+    if tiling is None:
         return ()
-    _book_obj, entries, sources = parsed
-    counts = [_count(s.get("entry_count")) if isinstance(s, dict) else None for s in sources]
-    if any(c is None for c in counts) or sum(c for c in counts if c is not None) != len(entries):
-        return ()
+    entries, sources, counts = tiling
 
     namespace = _namespace(data)
     out: list[LoreRef] = []
     start = 0
     for source, count in zip(sources, counts, strict=True):
-        assert count is not None
         lorebook_id = source.get("id")
         if isinstance(lorebook_id, str) and lorebook_id.strip() and count:
             title = source.get("title")
@@ -148,52 +159,63 @@ def refs(data: dict[str, Any]) -> tuple[LoreRef, ...]:
     return tuple(out)
 
 
-def without(data: dict[str, Any], disabled: frozenset[str] | set[str]) -> tuple[dict[str, Any], int]:
-    """`data` with every entry of each `disabled` lorebook removed, and how many
-    entries went.
+def without(
+    data: dict[str, Any], disabled: frozenset[str] | set[str], *, nsfw: bool = False
+) -> tuple[dict[str, Any], int]:
+    """`data` with every entry of each `disabled` lorebook removed -- and, with
+    `nsfw`, every entry `aspect.cards.nsfw_entries` flags by its trigger words --
+    and how many entries went.
 
     Returns `data` itself, untouched, when nothing applies. Otherwise a deep copy,
-    with `jai_sources` trimmed to the lorebooks that stayed (so the exported card
-    can still be taken apart the same way), `scan_depth` recomputed from what is
-    left when the sources record depths, and `character_book` dropped altogether
-    when no entries remain."""
-    card_refs = refs(data)
-    dropped = [r for r in card_refs if r.key in disabled]
-    if not dropped:
+    with `jai_sources` recounted to the entries that stayed (so the exported card
+    can still be taken apart the same way), a source dropped once none of its
+    entries are left, `scan_depth` recomputed when a source went and the sources
+    record depths, and `character_book` dropped altogether when no entries
+    remain.
+
+    The NSFW pass needs no `jai_sources`: it judges each entry on its own, so it
+    reaches the Chub and imported cards the per-lorebook switches cannot."""
+    drop: set[int] = set()
+    for ref in refs(data):
+        if ref.key in disabled:
+            drop.update(range(ref.start, ref.start + ref.entry_count))
+    if nsfw:
+        drop.update(nsfw_entries.nsfw_indices(data))
+    if not drop:
         return data, 0
 
+    tiling = _tiling(data)
     out = copy.deepcopy(data)
     book = out["character_book"]
     entries: list[Any] = book["entries"]
-    sources: list[Any] = book["extensions"]["jai_sources"]
-    drop_starts = {r.start for r in dropped}
-
-    kept_entries: list[Any] = []
-    kept_sources: list[Any] = []
-    start = 0
-    for source in sources:
-        count = source["entry_count"]
-        if start not in drop_starts or not count:
-            kept_entries.extend(entries[start : start + count])
-            kept_sources.append(source)
-        start += count
-
+    kept_entries = [entry for i, entry in enumerate(entries) if i not in drop]
     removed = len(entries) - len(kept_entries)
     if not kept_entries:
         del out["character_book"]
         return out, removed
-
     book["entries"] = kept_entries
-    book["extensions"]["jai_sources"] = kept_sources
-    depths = [s.get("depth") for s in kept_sources if isinstance(s.get("depth"), int | float)]
-    if depths and any(isinstance(s.get("depth"), int | float) for s in sources):
-        book["scan_depth"] = max(depths)
+
+    if tiling is not None:
+        sources: list[Any] = book["extensions"]["jai_sources"]
+        kept_sources: list[Any] = []
+        start = 0
+        for source, count in zip(sources, tiling[2], strict=True):
+            left = sum(1 for i in range(start, start + count) if i not in drop)
+            if left or not count:
+                source["entry_count"] = left
+                kept_sources.append(source)
+            start += count
+        book["extensions"]["jai_sources"] = kept_sources
+        if len(kept_sources) != len(sources):
+            depths = [s.get("depth") for s in kept_sources if isinstance(s.get("depth"), int | float)]
+            if depths:
+                book["scan_depth"] = max(depths)
     return out, removed
 
 
-def filter_png(png: bytes, disabled: frozenset[str] | set[str]) -> tuple[bytes, int]:
-    """The card PNG with the `disabled` lorebooks cut out of its embedded book,
-    and how many entries went. Returns `png` unchanged when nothing applies.
+def filter_png(png: bytes, disabled: frozenset[str] | set[str], *, nsfw: bool = False) -> tuple[bytes, int]:
+    """The card PNG with the `disabled` lorebooks (and, with `nsfw`, the flagged
+    entries) cut out of its embedded book, and how many entries went. Returns `png` unchanged when nothing applies.
 
     Not `pngtools.embed_card`: that rebuilds the envelope from the spec header
     plus `data`, which is right for a patch but would drop whatever else an
@@ -205,7 +227,7 @@ def filter_png(png: bytes, disabled: frozenset[str] | set[str]) -> tuple[bytes, 
     if parsed is None:
         return png, 0
     outer, data = parsed
-    filtered, removed = without(data, disabled)
+    filtered, removed = without(data, disabled, nsfw=nsfw)
     if not removed:
         return png, 0
 
