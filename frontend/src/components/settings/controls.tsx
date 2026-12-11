@@ -75,16 +75,20 @@ export function Toggle({
   on,
   onChange,
   disabled,
+  label,
 }: {
   on: boolean
   onChange: (next: boolean) => void
   disabled?: boolean
+  /** The switch's accessible name, for a switch with no visible label of its own. */
+  label?: string
 }) {
   return (
     <button
       type="button"
       role="switch"
       aria-checked={on}
+      aria-label={label}
       disabled={disabled}
       onClick={() => onChange(!on)}
       className={cn(

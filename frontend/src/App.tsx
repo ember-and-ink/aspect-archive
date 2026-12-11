@@ -6,6 +6,7 @@ import { ToolsPage } from '@/pages/ToolsPage'
 import { DiscoverPage } from '@/pages/DiscoverPage'
 import { DiscoverPreviewPage } from '@/pages/DiscoverPreviewPage'
 import { SettingsPage } from '@/pages/SettingsPage'
+import { LorebooksPage } from '@/pages/LorebooksPage'
 
 /**
  * The route table (docs/UI_REWRITE_PLAN.md §4.1) — every stage's route now
@@ -29,6 +30,8 @@ export default function App() {
           path="/discover/:provider/:id"
           element={<DiscoverPreviewPage />}
         />
+        {/* `/lore`, not `/lorebooks`: the server owns that prefix. */}
+        <Route path="/lore" element={<LorebooksPage />} />
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="/settings/:section" element={<SettingsPage />} />
         <Route path="*" element={<NotYet />} />

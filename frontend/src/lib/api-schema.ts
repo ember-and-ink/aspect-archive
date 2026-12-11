@@ -346,6 +346,16 @@ export interface paths {
          *     comes out of here imports into SillyTavern directly. This is the single-card
          *     export; no re-encoding happens anywhere in the path, because re-encoding is
          *     what would strip the card.
+         *
+         *     The one exception: a card carrying a lorebook that is switched off
+         *     (`aspect.api.v1.lorebooks`) comes out with that lorebook's entries cut from
+         *     its embedded book. Only the text chunks are rewritten, the pixels are the
+         *     file's own, and the card on disk is never touched.
+         *
+         *     `no-cache` on both paths, because flipping a switch changes what this URL
+         *     returns while the file's own validator stays the same: the browser has to
+         *     ask every time, and the filtered ETag carries which lorebooks were cut so a
+         *     304 is only ever answered for the same cut.
          */
         get: operations["get_character_png_api_v1_characters__card_id__png_get"];
         put?: never;
@@ -1424,6 +1434,40 @@ export interface paths {
         post: operations["generate_token_api_v1_security_token_post"];
         /** Revoke the API token */
         delete: operations["revoke_token_api_v1_security_token_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/lorebooks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every lorebook the archive's cards carry */
+        get: operations["list_lorebooks_api_v1_lorebooks_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/lorebooks/{source}/{lorebook_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Switch a lorebook on or off for every downloaded card */
+        put: operations["set_lorebook_enabled_api_v1_lorebooks__source___lorebook_id__put"];
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -3012,6 +3056,82 @@ export interface components {
             cached?: string[];
             /** Missing */
             missing?: string[];
+        };
+        /**
+         * LorebookOut
+         * @description One lorebook as the cards that carry it describe it -- listed once per id,
+         *     with no attempt to merge copies of the same book that went by other ids.
+         */
+        LorebookOut: {
+            /**
+             * Key
+             * @description `<source>:<id>`, the key its on/off switch is stored under.
+             */
+            key: string;
+            /**
+             * Source
+             * @description Whose id space `id` is in: JanitorAI (and DataCat), or saucepan.
+             * @enum {string}
+             */
+            source: "jai" | "saucepan";
+            /** Id */
+            id: string;
+            /**
+             * Title
+             * @description As the most recently acquired card carrying it names it; empty when none does.
+             */
+            title: string;
+            /**
+             * Description
+             * @description The lorebook's own description, when a card recorded one.
+             */
+            description: string;
+            /** Author */
+            author: string;
+            /**
+             * Preview
+             * @description The names of its first few entries, for telling an untitled book apart.
+             */
+            preview: string[];
+            /**
+             * Entries Min
+             * @description Entry count on the card carrying the fewest; copies can differ.
+             */
+            entries_min: number;
+            /** Entries Max */
+            entries_max: number;
+            /**
+             * Cards
+             * @description How many cards carry it.
+             */
+            cards: number;
+            /**
+             * Enabled
+             * @description False when it is switched off, i.e. left out of downloaded cards.
+             */
+            enabled: boolean;
+        };
+        /** LorebookToggleIn */
+        LorebookToggleIn: {
+            /** Enabled */
+            enabled: boolean;
+        };
+        /** LorebookToggleOut */
+        LorebookToggleOut: {
+            /** Key */
+            key: string;
+            /** Enabled */
+            enabled: boolean;
+        };
+        /** LorebooksOut */
+        LorebooksOut: {
+            /** Lorebooks */
+            lorebooks: components["schemas"]["LorebookOut"][];
+            /**
+             * Disabled
+             * @description How many lorebooks are switched off, including any no card carries any more.
+             */
+            disabled: number;
         };
         /**
          * MediaBytesOut
@@ -5792,6 +5912,62 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SecurityOut"];
+                };
+            };
+        };
+    };
+    list_lorebooks_api_v1_lorebooks_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LorebooksOut"];
+                };
+            };
+        };
+    };
+    set_lorebook_enabled_api_v1_lorebooks__source___lorebook_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source: "jai" | "saucepan";
+                lorebook_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LorebookToggleIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LorebookToggleOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

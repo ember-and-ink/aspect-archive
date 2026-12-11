@@ -1,0 +1,134 @@
+"""`/api/v1/lorebooks` and the lorebook cut in `GET /characters/{id}/png`."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+
+from tests.cards.test_lorebook_filter import BELLWEATHER
+from tests.cards.test_lorebook_filter import INTIMACY
+from tests.cards.test_lorebook_filter import NORTHLAKE
+from tests.cards.test_lorebook_filter import envelope
+from tests.cards.test_lorebook_filter import viola_book
+from tests.conftest import card_png
+from tests.conftest import jai_extensions
+
+PNG = "/api/v1/characters/{}/png"
+
+
+@pytest.fixture
+def client(archive_dirs: dict[str, Path]):
+    from fastapi.testclient import TestClient
+
+    from aspect.server import app
+
+    characters = archive_dirs["characters"]
+    viola_ext = jai_extensions("04c80d79-0000-0000-0000-000000000000")
+    viola_ext["jai"]["linkedAt"] = "2026-12-10T00:00:00Z"
+    viola_ext["jai"]["scripts"] = [
+        {
+            "id": INTIMACY,
+            "type": "lorebook",
+            "title": "Intimacy: Positions, Kinks & Demi-Humans by @l7a",
+            "description": "95 compact entries for positions, kinks and demi-human bodies.",
+            "creator_name": "Nyazen",
+        }
+    ]
+    (characters / "Viola_04c80d79.png").write_bytes(
+        card_png("Viola", character_book=viola_book(), extensions=viola_ext)
+    )
+    # A second card carrying one of the same lorebooks, older and with a
+    # different entry count, and one with no lorebook record at all.
+    older = viola_book()
+    older["entries"] = older["entries"][:3]
+    older["extensions"]["jai_sources"] = older["extensions"]["jai_sources"][:1]
+    older["extensions"]["jai_sources"][0]["entry_count"] = 3
+    (characters / "Retsu_11111111.png").write_bytes(
+        card_png("Retsu", character_book=older, extensions=jai_extensions("11111111-0000-0000-0000-000000000000"))
+    )
+    (characters / "Plain_22222222.png").write_bytes(
+        card_png(
+            "Plain",
+            character_book={"entries": [{"keys": ["a"], "content": "x"}]},
+            extensions=jai_extensions("22222222-0000-0000-0000-000000000000"),
+        )
+    )
+    with TestClient(app) as test_client:
+        yield test_client
+
+
+def test_list_groups_by_id_most_used_first(client):
+    body = client.get("/api/v1/lorebooks").json()
+    assert body["disabled"] == 0
+    rows = body["lorebooks"]
+    assert [r["id"] for r in rows] == [NORTHLAKE, BELLWEATHER, INTIMACY]
+    northlake, _, intimacy = rows
+    assert (northlake["cards"], northlake["entries_min"], northlake["entries_max"]) == (2, 3, 3)
+    assert intimacy["key"] == f"jai:{INTIMACY}"
+    assert intimacy["author"] == "Nyazen"
+    assert intimacy["description"].startswith("95 compact entries")
+    assert intimacy["preview"][:2] == ["Scene Flow", "Kissing"]
+    assert all(r["enabled"] for r in rows)
+
+
+def test_toggle_round_trip(client, archive_dirs):
+    url = f"/api/v1/lorebooks/jai/{INTIMACY}"
+    assert client.put(url, json={"enabled": False}).json() == {"key": f"jai:{INTIMACY}", "enabled": False}
+    body = client.get("/api/v1/lorebooks").json()
+    assert body["disabled"] == 1
+    assert [r["enabled"] for r in body["lorebooks"]] == [True, True, False]
+    assert archive_dirs["disabled_lorebooks"].is_file()
+
+    client.put(url, json={"enabled": True})
+    assert client.get("/api/v1/lorebooks").json()["disabled"] == 0
+
+
+def test_unknown_source_is_refused(client):
+    assert client.put(f"/api/v1/lorebooks/chub/{INTIMACY}", json={"enabled": False}).status_code == 422
+
+
+def test_download_is_the_file_until_something_on_it_is_off(client, archive_dirs):
+    path = archive_dirs["characters"] / "Viola_04c80d79.png"
+    response = client.get(PNG.format("Viola_04c80d79.png"))
+    assert response.content == path.read_bytes()
+    assert response.headers["cache-control"] == "no-cache"
+
+    # Switching off a lorebook this card does not carry changes nothing.
+    client.put("/api/v1/lorebooks/jai/not-on-viola", json={"enabled": False})
+    assert client.get(PNG.format("Viola_04c80d79.png")).content == path.read_bytes()
+
+
+def test_download_cuts_a_switched_off_lorebook_and_leaves_the_card_alone(client, archive_dirs):
+    path = archive_dirs["characters"] / "Viola_04c80d79.png"
+    stored = path.read_bytes()
+    client.put(f"/api/v1/lorebooks/jai/{INTIMACY}", json={"enabled": False})
+
+    response = client.get(PNG.format("Viola_04c80d79.png"))
+    assert response.status_code == 200
+    assert response.headers["x-lorebook-entries-removed"] == "5"
+    assert 'filename="Viola_04c80d79.png"' in response.headers["content-disposition"]
+    _, data = envelope(response.content)
+    assert len(data["character_book"]["entries"]) == 5
+    assert path.read_bytes() == stored
+
+    # The same cut revalidates; a different cut does not.
+    etag = response.headers["etag"]
+    assert client.get(PNG.format("Viola_04c80d79.png"), headers={"If-None-Match": etag}).status_code == 304
+    client.put(f"/api/v1/lorebooks/jai/{NORTHLAKE}", json={"enabled": False})
+    again = client.get(PNG.format("Viola_04c80d79.png"), headers={"If-None-Match": etag})
+    assert again.status_code == 200
+    assert again.headers["x-lorebook-entries-removed"] == "8"
+
+    # Switched back on, the download is the file again -- even to a browser
+    # still holding the filtered copy's validator.
+    client.put(f"/api/v1/lorebooks/jai/{INTIMACY}", json={"enabled": True})
+    client.put(f"/api/v1/lorebooks/jai/{NORTHLAKE}", json={"enabled": True})
+    back = client.get(PNG.format("Viola_04c80d79.png"), headers={"If-None-Match": etag})
+    assert back.status_code == 200
+    assert back.content == stored
+
+
+def test_a_damaged_switch_file_refuses_the_download(client, archive_dirs):
+    archive_dirs["disabled_lorebooks"].write_text("{nope")
+    assert client.get(PNG.format("Viola_04c80d79.png")).status_code == 500

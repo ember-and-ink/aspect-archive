@@ -946,3 +946,36 @@ class SecurityIn(BaseModel):
     enabled: bool
     username: str = ""
     password: str | None = Field(None, description="Omit or leave empty to keep the current password.")
+
+
+class LorebookOut(BaseModel):
+    """One lorebook as the cards that carry it describe it -- listed once per id,
+    with no attempt to merge copies of the same book that went by other ids."""
+
+    key: str = Field(description="`<source>:<id>`, the key its on/off switch is stored under.")
+    source: Literal["jai", "saucepan"] = Field(
+        description="Whose id space `id` is in: JanitorAI (and DataCat), or saucepan."
+    )
+    id: str
+    title: str = Field(description="As the most recently acquired card carrying it names it; empty when none does.")
+    description: str = Field(description="The lorebook's own description, when a card recorded one.")
+    author: str
+    preview: list[str] = Field(description="The names of its first few entries, for telling an untitled book apart.")
+    entries_min: int = Field(description="Entry count on the card carrying the fewest; copies can differ.")
+    entries_max: int
+    cards: int = Field(description="How many cards carry it.")
+    enabled: bool = Field(description="False when it is switched off, i.e. left out of downloaded cards.")
+
+
+class LorebooksOut(BaseModel):
+    lorebooks: list[LorebookOut]
+    disabled: int = Field(description="How many lorebooks are switched off, including any no card carries any more.")
+
+
+class LorebookToggleIn(BaseModel):
+    enabled: bool
+
+
+class LorebookToggleOut(BaseModel):
+    key: str
+    enabled: bool
