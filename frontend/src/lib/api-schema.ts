@@ -1889,6 +1889,7 @@ export interface components {
         Body_import_character_api_v1_characters_post: {
             /**
              * File
+             * Format: binary
              * @description A tavern card PNG -- the card is read out of its tEXt chunks.
              */
             file: string;
@@ -1914,6 +1915,7 @@ export interface components {
         Body_put_character_avatar_api_v1_characters__card_id__avatar_put: {
             /**
              * Image
+             * Format: binary
              * @description The new image. Anything Pillow opens -- png, jpeg, webp.
              */
             image: string;
@@ -1922,6 +1924,7 @@ export interface components {
         Body_upload_character_media_bytes_api_v1_characters__card_id__media_bytes_post: {
             /**
              * File
+             * Format: binary
              * @description The media bytes, already fetched by the browser.
              */
             file: string;
@@ -1945,6 +1948,7 @@ export interface components {
         Body_upload_file_api_v1_expressions__folder__files_post: {
             /**
              * File
+             * Format: binary
              * @description The file to store.
              */
             file: string;
@@ -1953,6 +1957,7 @@ export interface components {
         Body_upload_file_api_v1_galleries__folder__files_post: {
             /**
              * File
+             * Format: binary
              * @description The file to store.
              */
             file: string;
@@ -1961,6 +1966,7 @@ export interface components {
         Body_upload_zip_api_v1_expressions__folder__zip_post: {
             /**
              * File
+             * Format: binary
              * @description A zip whose image entries are unpacked into the folder.
              */
             file: string;
@@ -1969,6 +1975,7 @@ export interface components {
         Body_upload_zip_api_v1_galleries__folder__zip_post: {
             /**
              * File
+             * Format: binary
              * @description A zip whose image entries are unpacked into the folder.
              */
             file: string;
