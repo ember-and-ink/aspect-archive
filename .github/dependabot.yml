@@ -73,11 +73,14 @@ updates:
       # Lift this once openapi-typescript supports 7.
       - dependency-name: typescript
         update-types: ['version-update:semver-major']
-      # 30.1.0's FormData/File can't be sent through Node's fetch ("reading
-      # '_buffer'"), so every upload test fails. Only 30.1.x is skipped so a
-      # fixed release still comes through.
+      # Vitest hands a jsdom Blob/File to Node's fetch by reaching into jsdom
+      # internals, so a jsdom release that moves them fails every upload test.
+      # 30.1.x: "reading '_buffer'" (vitest #11336, since fixed).
+      # >= 31.3: "Vitest cannot read the bytes of a jsdom Blob" (vitest
+      # #12288). Fixed by vitest PR #12353, which no release carried as of
+      # 2026-12-28. Lift this once vitest ships it, and bump jsdom with it.
       - dependency-name: jsdom
-        versions: ['30.1.x']
+        versions: ['30.1.x', '>= 31.3.0']
 
   - package-ecosystem: github-actions
     directory: /
