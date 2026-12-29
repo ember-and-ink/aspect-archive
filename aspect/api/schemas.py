@@ -1002,7 +1002,16 @@ class LorebookOut(BaseModel):
     entries_min: int = Field(description="Entry count on the card carrying the fewest; copies can differ.")
     entries_max: int
     cards: int = Field(description="How many cards carry it.")
-    enabled: bool = Field(description="False when it is switched off, i.e. left out of downloaded cards.")
+    enabled: bool = Field(
+        description=(
+            "False when it is left out of downloaded cards: switched off itself, or held by a switched-off lineage."
+        )
+    )
+
+    lineage_id: str | None = Field(
+        default=None, description="The vault lineage holding it; its switch then decides `enabled`."
+    )
+    lineage_name: str | None = None
 
 
 class LorebooksOut(BaseModel):
@@ -1093,6 +1102,13 @@ class VaultLineageOut(BaseModel):
     name: str
     created_at: str
     fork_of: str | None = Field(description="The root lineage this one was forked from.")
+    enabled: bool = Field(
+        description=(
+            "False when the lineage is switched off: every card lorebook in it is then left out of downloaded "
+            "cards. A fork has its own switch."
+        )
+    )
+    cards: int = Field(description="How many cards carry any of its card lorebooks: what its switch reaches.")
     members: list[VaultMemberOut]
 
 
@@ -1152,6 +1168,13 @@ class VaultImportOut(BaseModel):
 
 class VaultLineageIn(BaseModel):
     name: str = Field(min_length=1, max_length=200)
+    members: list[str] = Field(
+        default_factory=list, description="Card lorebook keys or versions to move into it straight away."
+    )
+
+
+class VaultLineageToggleIn(BaseModel):
+    enabled: bool
 
 
 class VaultLineagePatchIn(BaseModel):

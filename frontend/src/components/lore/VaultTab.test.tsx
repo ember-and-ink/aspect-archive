@@ -15,6 +15,8 @@ const hogwarts = {
   name: 'Hogwarts',
   created_at: '2026-12-29T12:00:00Z',
   fork_of: null,
+  enabled: true,
+  cards: 3,
   members: [
     {
       member: 'jai:36b5d9c1-2f3c-44ec-b7e7-ee210c9192ab',
@@ -52,6 +54,8 @@ const fork = {
   name: 'Hogwarts 1994',
   created_at: '2026-12-29T12:02:00Z',
   fork_of: 'lb-7c0789aa11bb',
+  enabled: true,
+  cards: 0,
   members: [],
 }
 
@@ -199,5 +203,42 @@ describe('VaultTab', () => {
         screen.queryByRole('region', { name: /Review/ }),
       ).not.toBeInTheDocument(),
     )
+  })
+
+  it('switches a Lorebook off, and says how many cards it reaches', async () => {
+    const puts: unknown[] = []
+    let enabled = true
+    server.use(
+      http.get('*/api/v1/lorebook-vault', () =>
+        HttpResponse.json({ lineages: [{ ...hogwarts, enabled }] }),
+      ),
+      http.get('*/api/v1/lorebooks', () =>
+        HttpResponse.json({
+          lorebooks: [],
+          disabled: 0,
+          nsfw_filter: false,
+          nsfw_entries: 0,
+          nsfw_cards: 0,
+        }),
+      ),
+      http.put(
+        '*/api/v1/lorebook-vault/lineages/:id/enabled',
+        async ({ request }) => {
+          const body = (await request.json()) as { enabled: boolean }
+          puts.push(body)
+          enabled = body.enabled
+          return HttpResponse.json({ ...hogwarts, enabled })
+        },
+      ),
+    )
+    renderApp(<VaultTab />, { route: '/lore?tab=vault' })
+
+    await userEvent.click(
+      await screen.findByRole('switch', { name: 'Hogwarts: on' }),
+    )
+    await waitFor(() => expect(puts).toEqual([{ enabled: false }]))
+    expect(
+      await screen.findByText('left out of downloads on 3 cards'),
+    ).toBeInTheDocument()
   })
 })

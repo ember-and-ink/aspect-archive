@@ -16,8 +16,9 @@ version whose content its lineage already holds -- as a stored version, or as a
 card lorebook in it -- is not stored a second time.
 
 Uploaded files are kept byte for byte and downloadable as they came
-(`GET .../files/{file}`). Nothing here touches a card; a lineage's download
-switch is a later step.
+(`GET .../files/{file}`). Nothing here touches a card. A lineage's switch
+(`PUT .../lineages/{id}/enabled`) leaves every card lorebook it holds out of
+downloads; `aspect.api.v1.lorebooks.effective_switches` is where that is applied.
 """
 
 from __future__ import annotations
@@ -45,6 +46,7 @@ from aspect.api.schemas import VaultImportOut
 from aspect.api.schemas import VaultLineageIn
 from aspect.api.schemas import VaultLineageOut
 from aspect.api.schemas import VaultLineagePatchIn
+from aspect.api.schemas import VaultLineageToggleIn
 from aspect.api.schemas import VaultMemberOut
 from aspect.api.schemas import VaultOut
 from aspect.api.schemas import VaultPartOut
@@ -105,30 +107,44 @@ class CardPrints:
     books: dict[str, list[catalog.CardSummary]] = field(default_factory=dict)  # print -> cards (whole book)
     key_prints: dict[str, set[str]] = field(default_factory=dict)  # card key -> every print it has had
     keys: set[str] = field(default_factory=set)
+    key_cards: dict[str, set[str]] = field(default_factory=dict)  # card key -> filenames carrying it
     rows: dict[str, LorebookOut] = field(default_factory=dict)  # card key -> its /lorebooks row
+    switches: v1_lorebooks.LoreSwitches | None = None
 
     @classmethod
-    def build(cls, idx: catalog.ArchiveIndex) -> CardPrints:
+    def build(cls, idx: catalog.ArchiveIndex, switches: v1_lorebooks.LoreSwitches | None = None) -> CardPrints:
+        """`switches` as the caller read them; without, they are read here and
+        an unreadable switch file reads as nothing switched off -- an upload's
+        preview and import do not depend on them."""
         out = cls()
         runs: dict[str, dict[str, list[str]]] = defaultdict(lambda: defaultdict(list))
         books: dict[str, list[catalog.CardSummary]] = defaultdict(list)
         key_prints: dict[str, set[str]] = defaultdict(set)
+        key_cards: dict[str, set[str]] = defaultdict(set)
         for record in idx.cards():
             if record.book_print:
                 books[record.book_print].append(record)
             for ref, fp in zip(record.lorebooks, record.lore_prints, strict=False):
                 runs[fp][ref.key].append(record.filename)
                 key_prints[ref.key].add(fp)
+                key_cards[ref.key].add(record.filename)
         out.runs = {fp: dict(by_key) for fp, by_key in runs.items()}
         out.books = dict(books)
         out.key_prints = dict(key_prints)
         out.keys = set(key_prints)
-        try:
-            disabled = lorebook_toggles.LorebookToggles(settings.disabled_lorebooks_file).disabled()
-        except lorebook_toggles.TogglesError:
-            disabled = frozenset()
+        out.key_cards = dict(key_cards)
+        if switches is None:
+            try:
+                switches = v1_lorebooks.effective_switches(with_lineages=True)
+            except v1_lorebooks.SwitchesError:
+                logger.warning("lorebook switches unreadable; the vault shows everything on", exc_info=True)
+        out.switches = switches
+        disabled = switches.disabled if switches else frozenset()
         out.rows = {row.key: row for row in v1_lorebooks.collect(idx, disabled)}
         return out
+
+    def lineage_enabled(self, lineage_id: str) -> bool:
+        return self.switches.lineage_enabled(lineage_id) if self.switches else True
 
     def matches(self, fingerprint: str) -> list[VaultCardMatchOut]:
         found: list[VaultCardMatchOut] = []
@@ -208,6 +224,8 @@ def _lineage_out(library: vault_state.Library, lineage: vault_state.Lineage, pri
         name=lineage.name,
         created_at=lineage.created_at,
         fork_of=lineage.fork_of,
+        enabled=prints.lineage_enabled(lineage.id),
+        cards=len(set().union(*(prints.key_cards.get(m, set()) for m in lineage.members))),
         members=[_member_out(library, m, prints) for m in lineage.members],
     )
 
@@ -215,7 +233,7 @@ def _lineage_out(library: vault_state.Library, lineage: vault_state.Lineage, pri
 @router.get("", response_model=VaultOut, summary="Every lorebook in the vault, with its versions")
 def list_vault() -> VaultOut:
     library = _load()
-    prints = CardPrints.build(_shared.index())
+    prints = CardPrints.build(_shared.index(), v1_lorebooks.switches_or_500(with_lineages=True))
     lineages = sorted(library.lineages, key=lambda lin: lin.name.casefold())
     return VaultOut(lineages=[_lineage_out(library, lin, prints) for lin in lineages])
 
@@ -460,12 +478,55 @@ def _respond(lineage_id: str) -> VaultLineageOut:
         lineage = library.lineage(lineage_id)
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=f"no such lorebook: {lineage_id}") from exc
-    return _lineage_out(library, lineage, CardPrints.build(_shared.index()))
+    prints = CardPrints.build(_shared.index(), v1_lorebooks.switches_or_500(with_lineages=True))
+    return _lineage_out(library, lineage, prints)
 
 
-@router.post("/lineages", response_model=VaultLineageOut, summary="Start an empty lorebook")
+def _check_member(library: vault_state.Library, member: str) -> None:
+    if member.startswith(VERSION_PREFIX):
+        if member[len(VERSION_PREFIX) :] not in library.versions:
+            raise KeyError(member)
+    elif not vault_state.is_card_key(member):
+        raise vault_state.VaultConflict(f"not a version or a card lorebook key: {member!r}")
+
+
+@router.post("/lineages", response_model=VaultLineageOut, summary="Start a lorebook, empty or with members")
 def create_lineage(body: VaultLineageIn) -> VaultLineageOut:
-    lineage_id = _change(lambda library: vault_state.new_lineage(library, body.name).id)
+    def apply(library: vault_state.Library) -> str:
+        lineage = vault_state.new_lineage(library, body.name)
+        for member in body.members:
+            _check_member(library, member)
+            vault_state.add_member(library, lineage, member)
+        return lineage.id
+
+    return _respond(_change(apply))
+
+
+@router.put(
+    "/lineages/{lineage_id}/enabled",
+    response_model=VaultLineageOut,
+    summary="Switch a lorebook, and every card lorebook it holds, on or off for downloads",
+)
+def set_lineage_enabled(lineage_id: str, body: VaultLineageToggleIn) -> VaultLineageOut:
+    """Off: the lineage's own switch goes off, and with it every card lorebook
+    it holds -- now, and any moved into it later. On: the lineage's switch and
+    each of its card lorebooks' own switches go back on, so "on" means every
+    copy of the book is in downloads again. A fork is its own lineage and keeps
+    its own switch."""
+    library = _load()
+    try:
+        lineage = library.lineage(lineage_id)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=f"no such lorebook: {lineage_id}") from exc
+    key = lorebook_toggles.lineage_key(lineage.id)
+    try:
+        if body.enabled:
+            cards = {m for m in lineage.members if not m.startswith(VERSION_PREFIX)}
+            v1_lorebooks.toggles().update(enable={key, *cards})
+        else:
+            v1_lorebooks.toggles().update(disable={key})
+    except lorebook_toggles.TogglesError as exc:
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
     return _respond(lineage_id)
 
 
@@ -492,11 +553,7 @@ def patch_lineage(lineage_id: str, body: VaultLineagePatchIn) -> VaultLineageOut
 def put_member(lineage_id: str, member: str) -> VaultLineageOut:
     def apply(library: vault_state.Library) -> None:
         lineage = library.lineage(lineage_id)
-        if member.startswith(VERSION_PREFIX):
-            if member[len(VERSION_PREFIX) :] not in library.versions:
-                raise KeyError(member)
-        elif not vault_state.is_card_key(member):
-            raise vault_state.VaultConflict(f"not a version or a card lorebook key: {member!r}")
+        _check_member(library, member)
         vault_state.add_member(library, lineage, member)
 
     _change(apply)
@@ -516,4 +573,9 @@ def delete_member(lineage_id: str, member: str) -> VaultLineageOut:
 @router.delete("/lineages/{lineage_id}", status_code=204, summary="Delete a lorebook and its stored versions")
 def delete_lineage(lineage_id: str) -> Response:
     _change(lambda library: vault_state.delete_lineage(library, library.lineage(lineage_id)))
+    # Its switch goes with it. The card lorebooks it held keep their own.
+    try:
+        v1_lorebooks.toggles().update(enable={lorebook_toggles.lineage_key(lineage_id)})
+    except lorebook_toggles.TogglesError:
+        logger.warning("could not clear the switch of deleted lineage %s", lineage_id, exc_info=True)
     return Response(status_code=204)

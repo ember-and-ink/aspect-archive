@@ -1,4 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  type QueryClient,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
 import { apiClient, unwrap } from '@/lib/api-client'
 import type { components } from '@/lib/api-schema'
 import type { VaultSlotPlan } from '@/lib/lore-vault'
@@ -68,18 +73,33 @@ export function useImportLorebookFile() {
           },
           `could not import ${file.name || 'the file'}`,
         ),
-      onSuccess: () => void client.invalidateQueries({ queryKey: KEY }),
+      onSuccess: () => invalidateLore(client),
     },
   )
 }
 
-/** The edits a lineage takes. Each refetches the vault once it lands: the
- *  list is small, and a member move changes two lineages at once. */
+/**
+ * Everything a vault edit can change. The vault itself; the On cards list,
+ * whose rows say which lineage holds them and are switched with it; and every
+ * card detail, whose `lore_export` follows the switches (marked stale, only a
+ * detail on screen reloads).
+ */
+export function invalidateLore(client: QueryClient) {
+  void client.invalidateQueries({ queryKey: KEY })
+  void client.invalidateQueries({ queryKey: ['lorebooks'] })
+  void client.invalidateQueries({
+    queryKey: ['character'],
+    refetchType: 'active',
+  })
+}
+
+/** The edits a lineage takes. Each refetches once it lands: the list is
+ *  small, and a member move changes two lineages at once. */
 function useVaultEdit<Vars>(write: (vars: Vars) => Promise<unknown>) {
   const client = useQueryClient()
   return useMutation<unknown, Error, Vars>({
     mutationFn: write,
-    onSettled: () => void client.invalidateQueries({ queryKey: KEY }),
+    onSettled: () => invalidateLore(client),
   })
 }
 
@@ -95,12 +115,14 @@ export function usePatchLineage() {
   )
 }
 
+/** Start a lineage, with members moved into it straight away. */
 export function useCreateLineage() {
-  return useVaultEdit<string>((name) =>
-    unwrap(
-      apiClient.POST(`${BASE}/lineages`, { body: { name } }),
-      'could not create the lorebook',
-    ),
+  return useVaultEdit<{ name: string; members?: string[] }>(
+    ({ name, members = [] }) =>
+      unwrap(
+        apiClient.POST(`${BASE}/lineages`, { body: { name, members } }),
+        'could not create the lorebook',
+      ),
   )
 }
 
@@ -126,6 +148,24 @@ export function useRemoveMember() {
         }),
         'could not remove it',
       ),
+  )
+}
+
+/** Switch a lineage, and every card lorebook it holds, on or off for
+ *  downloads. On also turns each of those card lorebooks' own switch on. */
+export function setLineageEnabled(id: string, enabled: boolean) {
+  return unwrap(
+    apiClient.PUT(`${BASE}/lineages/{lineage_id}/enabled`, {
+      params: { path: { lineage_id: id } },
+      body: { enabled },
+    }),
+    'could not save the lorebook switch',
+  )
+}
+
+export function useSetLineageEnabled() {
+  return useVaultEdit<{ id: string; enabled: boolean }>(({ id, enabled }) =>
+    setLineageEnabled(id, enabled),
   )
 }
 

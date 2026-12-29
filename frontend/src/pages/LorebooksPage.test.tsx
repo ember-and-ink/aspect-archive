@@ -205,3 +205,101 @@ describe('LorebooksPage', () => {
     expect(screen.getByText('2 lorebooks · 1 off')).toBeInTheDocument()
   })
 })
+
+describe('LorebooksPage, rows held by a vault Lorebook', () => {
+  const lineage = { id: 'lb-intimacy', name: 'Intimacy (all copies)' }
+  const vault = {
+    lineages: [
+      {
+        ...lineage,
+        created_at: '2026-12-29T12:00:00Z',
+        fork_of: null,
+        enabled: true,
+        cards: 0,
+        members: [],
+      },
+    ],
+  }
+
+  it('switches the whole Lorebook from a row it holds, and every copy follows', async () => {
+    const lineagePuts: unknown[] = []
+    let enabled = true
+    const held = (row: (typeof rows)[number]) => ({
+      ...row,
+      lineage_id: lineage.id,
+      lineage_name: lineage.name,
+      enabled,
+    })
+    server.use(
+      http.get('*/api/v1/lorebooks', () =>
+        HttpResponse.json({
+          lorebooks: rows.map(held),
+          disabled: enabled ? 0 : 1,
+          ...nsfwOff,
+        }),
+      ),
+      http.get('*/api/v1/lorebook-vault', () => HttpResponse.json(vault)),
+      http.put(
+        '*/api/v1/lorebook-vault/lineages/:id/enabled',
+        async ({ request, params }) => {
+          const body = (await request.json()) as { enabled: boolean }
+          lineagePuts.push({ id: params.id, ...body })
+          enabled = body.enabled
+          return HttpResponse.json({ ...vault.lineages[0], enabled })
+        },
+      ),
+    )
+    renderApp(<LorebooksPage />, { route: '/lore' })
+
+    expect(
+      await screen.findAllByRole('link', { name: 'in Intimacy (all copies)' }),
+    ).toHaveLength(2)
+    await userEvent.click(
+      screen.getByRole('switch', {
+        name: 'Intimacy: Positions, Kinks & Demi-Humans: on',
+      }),
+    )
+
+    await waitFor(() =>
+      expect(lineagePuts).toEqual([{ id: 'lb-intimacy', enabled: false }]),
+    )
+    // Both rows the Lorebook holds go off, not just the one clicked.
+    await waitFor(() =>
+      expect(screen.getAllByText('left out of downloads')).toHaveLength(2),
+    )
+  })
+
+  it('starts a new Lorebook from a row, named after it', async () => {
+    const created: unknown[] = []
+    server.use(
+      http.get('*/api/v1/lorebooks', () =>
+        HttpResponse.json({ lorebooks: rows, disabled: 1, ...nsfwOff }),
+      ),
+      http.get('*/api/v1/lorebook-vault', () =>
+        HttpResponse.json({ lineages: [] }),
+      ),
+      http.post('*/api/v1/lorebook-vault/lineages', async ({ request }) => {
+        created.push(await request.json())
+        return HttpResponse.json({
+          ...vault.lineages[0],
+          id: 'lb-new',
+          name: rows[0].title,
+        })
+      }),
+    )
+    renderApp(<LorebooksPage />, { route: '/lore' })
+
+    await screen.findByText('Intimacy: Positions, Kinks & Demi-Humans')
+    const [picker] = screen.getAllByRole('combobox')
+    await userEvent.selectOptions(picker, 'New Lorebook')
+
+    await waitFor(() =>
+      expect(created).toEqual([
+        {
+          name: 'Intimacy: Positions, Kinks & Demi-Humans',
+          members: ['jai:0797b27e-ecea-46b4-a162-c04e4ccc5d05'],
+        },
+      ]),
+    )
+  })
+})

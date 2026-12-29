@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { ArrowDown, ArrowUp, Download, Trash2, Upload } from 'lucide-react'
-import { SelectField } from '@/components/settings/controls'
+import { SelectField, Toggle } from '@/components/settings/controls'
 import {
   AlertDialog,
   AlertDialogContent,
@@ -19,6 +19,7 @@ import {
   useMoveMember,
   usePatchLineage,
   useRemoveMember,
+  useSetLineageEnabled,
   vaultFileUrl,
 } from '@/hooks/use-lorebook-vault'
 import {
@@ -401,6 +402,7 @@ function LineageCard({
   onDelete: () => void
 }) {
   const patch = usePatchLineage()
+  const setEnabled = useSetLineageEnabled()
   const move = useMoveMember()
   const remove = useRemoveMember()
   const [renaming, setRenaming] = useState<string | null>(null)
@@ -408,6 +410,7 @@ function LineageCard({
   const forkOf = lineages.find((other) => other.id === lineage.fork_of)
   const members = lineage.members
   const latest = members[members.length - 1]
+  const onCards = lineage.cards
   const fail = { onError: (error: Error) => toast(error.message, 'bad') }
 
   const reorder = (from: number, to: number) => {
@@ -427,6 +430,13 @@ function LineageCard({
   return (
     <li className="rounded-lg border border-line bg-surface px-4 py-3">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
+        <Toggle
+          on={lineage.enabled}
+          onChange={(enabled) =>
+            setEnabled.mutate({ id: lineage.id, enabled }, fail)
+          }
+          label={`${lineage.name}: ${lineage.enabled ? 'on' : 'off'}`}
+        />
         {renaming !== null ? (
           <input
             aria-label="Lorebook name"
@@ -453,6 +463,13 @@ function LineageCard({
         {forkOf && (
           <span className="rounded-full border border-line px-2 py-px text-[11px] text-faint">
             fork of {forkOf.name}
+          </span>
+        )}
+        {!lineage.enabled && (
+          <span className="text-[11.5px] font-medium text-warn">
+            {onCards
+              ? `left out of downloads on ${plural(onCards, 'card')}`
+              : 'switched off (on no card yet)'}
           </span>
         )}
         <span className="text-[12px] text-faint">

@@ -1569,8 +1569,32 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Start an empty lorebook */
+        /** Start a lorebook, empty or with members */
         post: operations["create_lineage_api_v1_lorebook_vault_lineages_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/lorebook-vault/lineages/{lineage_id}/enabled": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Switch a lorebook, and every card lorebook it holds, on or off for downloads
+         * @description Off: the lineage's own switch goes off, and with it every card lorebook
+         *     it holds -- now, and any moved into it later. On: the lineage's switch and
+         *     each of its card lorebooks' own switches go back on, so "on" means every
+         *     copy of the book is in downloads again. A fork is its own lineage and keeps
+         *     its own switch.
+         */
+        put: operations["set_lineage_enabled_api_v1_lorebook_vault_lineages__lineage_id__enabled_put"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3347,9 +3371,16 @@ export interface components {
             cards: number;
             /**
              * Enabled
-             * @description False when it is switched off, i.e. left out of downloaded cards.
+             * @description False when it is left out of downloaded cards: switched off itself, or held by a switched-off lineage.
              */
             enabled: boolean;
+            /**
+             * Lineage Id
+             * @description The vault lineage holding it; its switch then decides `enabled`.
+             */
+            lineage_id?: string | null;
+            /** Lineage Name */
+            lineage_name?: string | null;
         };
         /** LorebookToggleIn */
         LorebookToggleIn: {
@@ -4213,6 +4244,11 @@ export interface components {
         VaultLineageIn: {
             /** Name */
             name: string;
+            /**
+             * Members
+             * @description Card lorebook keys or versions to move into it straight away.
+             */
+            members?: string[];
         };
         /**
          * VaultLineageOut
@@ -4231,6 +4267,16 @@ export interface components {
              * @description The root lineage this one was forked from.
              */
             fork_of: string | null;
+            /**
+             * Enabled
+             * @description False when the lineage is switched off: every card lorebook in it is then left out of downloaded cards. A fork has its own switch.
+             */
+            enabled: boolean;
+            /**
+             * Cards
+             * @description How many cards carry any of its card lorebooks: what its switch reaches.
+             */
+            cards: number;
             /** Members */
             members: components["schemas"]["VaultMemberOut"][];
         };
@@ -4248,6 +4294,11 @@ export interface components {
              * @description The lineage's members in their new order.
              */
             members?: string[] | null;
+        };
+        /** VaultLineageToggleIn */
+        VaultLineageToggleIn: {
+            /** Enabled */
+            enabled: boolean;
         };
         /**
          * VaultMemberOut
@@ -6671,6 +6722,41 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["VaultLineageIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VaultLineageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_lineage_enabled_api_v1_lorebook_vault_lineages__lineage_id__enabled_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lineage_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VaultLineageToggleIn"];
             };
         };
         responses: {

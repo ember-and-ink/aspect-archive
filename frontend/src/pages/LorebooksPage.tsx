@@ -1,5 +1,6 @@
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { PillGroup } from '@/components/PillGroup'
+import { LineagePicker } from '@/components/lore/LineagePicker'
 import { VaultTab } from '@/components/lore/VaultTab'
 import { Toggle } from '@/components/settings/controls'
 import {
@@ -8,6 +9,7 @@ import {
   useSetLorebookEnabled,
   useSetNsfwFilter,
 } from '@/hooks/use-lorebooks'
+import { useLorebookVault } from '@/hooks/use-lorebook-vault'
 import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
 
@@ -60,8 +62,10 @@ function sorted(rows: Lorebook[], sort: SortKey): Lorebook[] {
  * each with a switch. A lorebook switched off is cut out of every card when it
  * is downloaded; the cards in the archive keep it.
  *
- * Deliberately a flat list: one row per lorebook id, no merging of copies that
- * went by other ids, no entry browsing, no link to the cards that carry it.
+ * One row per lorebook id, no entry browsing, no link to the cards that carry
+ * it. Copies under other ids are not merged here: each row can instead join a
+ * vault Lorebook (the picker on the right), whose switch then turns every copy
+ * on or off together.
  * The route is `/lore` because the server owns `/lorebooks`.
  *
  * Above the list sits the one switch that is not per lorebook: the NSFW
@@ -104,6 +108,11 @@ export function LorebooksPage() {
 
 function CardLorebooks({ tabs }: { tabs: React.ReactNode }) {
   const list = useLorebooks()
+  const vault = useLorebookVault()
+  const lineages = (vault.data?.lineages ?? []).map(({ id, name }) => ({
+    id,
+    name,
+  }))
   const setEnabled = useSetLorebookEnabled()
   const setNsfwFilter = useSetNsfwFilter()
   const [params, setParams] = useSearchParams()
@@ -178,6 +187,7 @@ function CardLorebooks({ tabs }: { tabs: React.ReactNode }) {
             <LorebookRow
               key={lorebook.key}
               lorebook={lorebook}
+              lineages={lineages}
               onToggle={(enabled) => onToggle(lorebook, enabled)}
             />
           ))}
@@ -232,9 +242,11 @@ function NsfwFilterRow({
 
 function LorebookRow({
   lorebook,
+  lineages,
   onToggle,
 }: {
   lorebook: Lorebook
+  lineages: { id: string; name: string }[]
   onToggle: (enabled: boolean) => void
 }) {
   const title = lorebook.title || 'Untitled lorebook'
@@ -273,6 +285,15 @@ function LorebookRow({
           <span className="rounded-full border border-line px-2 py-px text-[11px] text-faint">
             {SOURCE_LABEL[lorebook.source]}
           </span>
+          {lorebook.lineage_name && (
+            <Link
+              to="/lore?tab=vault"
+              title="Its switch is this Lorebook's: every copy goes on and off together"
+              className="rounded-full border border-sage/60 px-2 py-px text-[11px] text-sage hover:bg-sage/10"
+            >
+              in {lorebook.lineage_name}
+            </Link>
+          )}
           {!lorebook.enabled && (
             <span className="text-[11.5px] font-medium text-warn">
               left out of downloads
@@ -290,6 +311,14 @@ function LorebookRow({
             Starts with: {lorebook.preview.join(' · ')}
           </p>
         )}
+      </div>
+      <div className="flex-none pt-0.5">
+        <LineagePicker
+          lorebookKey={lorebook.key}
+          title={lorebook.title}
+          lineageId={lorebook.lineage_id}
+          lineages={lineages}
+        />
       </div>
     </li>
   )
