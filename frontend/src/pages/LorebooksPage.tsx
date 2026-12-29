@@ -1,5 +1,6 @@
 import { useSearchParams } from 'react-router'
 import { PillGroup } from '@/components/PillGroup'
+import { VaultTab } from '@/components/lore/VaultTab'
 import { Toggle } from '@/components/settings/controls'
 import {
   type Lorebook,
@@ -27,6 +28,14 @@ const SORTS = [
   { key: 'entries', label: 'Entries' },
 ] as const
 type SortKey = (typeof SORTS)[number]['key']
+
+/** On cards: every lorebook the cards were built from, with its switch. Vault:
+ *  uploaded lorebooks, grouped into Lorebooks with the card ones they match. */
+const TABS = [
+  { key: 'cards', label: 'On cards' },
+  { key: 'vault', label: 'Vault' },
+] as const
+type TabKey = (typeof TABS)[number]['key']
 
 const byName = (a: Lorebook, b: Lorebook) => {
   // Untitled books last, not first: they have nothing to group by.
@@ -58,8 +67,42 @@ function sorted(rows: Lorebook[], sort: SortKey): Lorebook[] {
  * Above the list sits the one switch that is not per lorebook: the NSFW
  * filter, which leaves out every entry whose trigger words are sex content
  * (`aspect/cards/nsfw_entries.py`) after the switched-off lorebooks are cut.
+ *
+ * The Vault tab (`?tab=vault`, `components/lore/VaultTab.tsx`) is the other
+ * view: lorebooks uploaded as SillyTavern files, grouped into Lorebooks with
+ * versions, beside the card lorebooks above that are the same book.
  */
 export function LorebooksPage() {
+  const [params, setParams] = useSearchParams()
+  const tab: TabKey = params.get('tab') === 'vault' ? 'vault' : 'cards'
+  const tabs = (
+    <PillGroup
+      label="Lorebook views"
+      options={TABS}
+      value={tab}
+      onChange={(key) =>
+        setParams(key === 'cards' ? {} : { tab: key }, { replace: true })
+      }
+    />
+  )
+  if (tab === 'vault')
+    return (
+      <>
+        <div className="sticky top-0 z-20 border-b border-line-soft bg-ground">
+          <div className="mx-auto flex max-w-[1320px] flex-wrap items-center gap-3 px-5 py-3">
+            <h1 className="text-[19px] font-semibold tracking-[-0.015em] whitespace-nowrap">
+              Lorebooks
+            </h1>
+            {tabs}
+          </div>
+        </div>
+        <VaultTab />
+      </>
+    )
+  return <CardLorebooks tabs={tabs} />
+}
+
+function CardLorebooks({ tabs }: { tabs: React.ReactNode }) {
   const list = useLorebooks()
   const setEnabled = useSetLorebookEnabled()
   const setNsfwFilter = useSetNsfwFilter()
@@ -83,6 +126,7 @@ export function LorebooksPage() {
           <h1 className="text-[19px] font-semibold tracking-[-0.015em] whitespace-nowrap">
             Lorebooks
           </h1>
+          {tabs}
           <span className="text-[12.5px] text-faint">
             switched off = left out of downloaded cards · the cards themselves
             are never changed

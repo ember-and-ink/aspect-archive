@@ -1032,3 +1032,129 @@ class NsfwFilterIn(BaseModel):
 
 class NsfwFilterOut(BaseModel):
     enabled: bool
+
+
+# ---------------------------------------------------------------------------
+# The lorebook vault (`aspect.api.v1.lorebook_vault`)
+# ---------------------------------------------------------------------------
+
+
+class VaultCardMatchOut(BaseModel):
+    """Cards in the archive whose lorebook says exactly what a version says
+    (`aspect.cards.lore_print`)."""
+
+    key: str = Field(
+        description=(
+            "The card lorebook (`<source>:<id>`) whose run of entries matches, or empty when it is a card's whole "
+            "book that matches and the card records no lorebook ids."
+        )
+    )
+    title: str = Field(description="The card lorebook's title, or the first matching card's name.")
+    cards: int = Field(description="How many cards carry it.")
+    example: str = Field(description="One of those cards' filenames.")
+
+
+class VaultMemberOut(BaseModel):
+    """One member of a lineage: a stored version, or a lorebook the cards carry."""
+
+    member: str = Field(description="`v:<version id>`, or a card lorebook key such as `jai:<id>`.")
+    kind: Literal["version", "card"]
+    title: str = Field(description="A version's file name, or the card lorebook's title.")
+    entry_count: int = Field(description="A version's entries; a card lorebook's largest copy.")
+    entries_min: int = Field(description="A card lorebook's smallest copy; equal to entry_count for a version.")
+    preview: list[str] = Field(description="The names of its first few entries.")
+    # A version's own fields.
+    file: str = Field(default="", description="The uploaded file it was cut from (`GET .../files/{file}`).")
+    filename: str = Field(default="", description="That file's name when it was uploaded.")
+    origin: Literal["current", "original"] | None = Field(
+        default=None,
+        description=(
+            "`current`: the world as uploaded. `original`: the frozen `originalData` that world was edited from -- "
+            "the book as it was on the card SillyTavern imported it from."
+        ),
+    )
+    added_at: str = ""
+    fingerprint: str = ""
+    source_ref: str = Field(default="", description="The card lorebook key the file was stamped with, if any.")
+    source_title: str = ""
+    same_as: list[VaultCardMatchOut] = Field(
+        default_factory=list, description="Card lorebooks that say exactly what this version says."
+    )
+    # A card lorebook's own fields.
+    cards: int = Field(default=0, description="How many cards carry it (0 for a version, or a book no card has now).")
+    enabled: bool = Field(default=True, description="A card lorebook's download switch.")
+
+
+class VaultLineageOut(BaseModel):
+    """A lorebook in the vault: its versions and card lorebooks, oldest first, the
+    last being current."""
+
+    id: str
+    name: str
+    created_at: str
+    fork_of: str | None = Field(description="The root lineage this one was forked from.")
+    members: list[VaultMemberOut]
+
+
+class VaultOut(BaseModel):
+    lineages: list[VaultLineageOut]
+
+
+class VaultPartOut(BaseModel):
+    origin: Literal["current", "original"]
+    entry_count: int
+    fingerprint: str
+    preview: list[str]
+    same_as: list[VaultCardMatchOut]
+    in_vault: str | None = Field(description="The lineage already holding a version that says exactly this.")
+
+
+class VaultSuggestionOut(BaseModel):
+    target: str = Field(description="`new`, or the id of the lineage this lorebook most likely belongs to.")
+    name: str = Field(description="The name a new lineage would get.")
+    reason: str
+
+
+class VaultSlotOut(BaseModel):
+    """One lorebook the uploaded file holds, with its versions oldest first."""
+
+    source_ref: str = Field(description="The card lorebook key it is stamped with, or matches exactly; empty if none.")
+    source_title: str
+    parts: list[VaultPartOut]
+    suggestion: VaultSuggestionOut
+
+
+class VaultPreviewOut(BaseModel):
+    file: str = Field(description="The hash the file would be stored under.")
+    filename: str
+    name: str = Field(description="The world's name: its own `name`, else the filename.")
+    format: Literal["st_world", "v2_book"]
+    edited: bool = Field(description="Whether the world was edited after SillyTavern imported it from a card.")
+    entry_count: int
+    duplicate: bool = Field(description="True when these exact bytes are already in the vault.")
+    slots: list[VaultSlotOut]
+
+
+class VaultSlotPlanIn(BaseModel):
+    target: str = Field(description="`new`, or the id of an existing lineage.")
+    name: str | None = Field(default=None, description="The new lineage's name, when `target` is `new`.")
+    link: bool = Field(default=True, description="Also put the slot's card lorebook (`source_ref`) in the lineage.")
+    skip: bool = Field(default=False, description="Leave this lorebook out of the import.")
+
+
+class VaultImportOut(BaseModel):
+    file: str
+    duplicate: bool = Field(description="True when these exact bytes were already in the vault; nothing changed.")
+    created: int = Field(description="Versions stored.")
+    unchanged: int = Field(description="Versions not stored because their lineage already holds that content.")
+    lineages: list[str] = Field(description="The lineages the import put something into.")
+
+
+class VaultLineageIn(BaseModel):
+    name: str = Field(min_length=1, max_length=200)
+
+
+class VaultLineagePatchIn(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=200)
+    fork_of: str | None = Field(default=None, description="A lineage id, or null to stop being a fork.")
+    members: list[str] | None = Field(default=None, description="The lineage's members in their new order.")

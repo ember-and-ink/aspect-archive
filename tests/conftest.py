@@ -173,6 +173,9 @@ def archive_dirs(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> dict[str, P
     # developer's own exports.
     dirs["disabled_lorebooks"] = tmp_path / "disabled_lorebooks.json"
     monkeypatch.setattr(settings, "disabled_lorebooks_file", dirs["disabled_lorebooks"])
+    # And for the lorebook vault, the only copy of every world uploaded to it.
+    dirs["lorebook_vault"] = tmp_path / "lorebook_vault"
+    monkeypatch.setattr(settings, "lorebook_vault_dir", dirs["lorebook_vault"])
     # The index and the thumbnail store are process-wide singletons bound at
     # import time; both have to be re-pointed or a test reads the real 3 GB
     # archive on the developer's machine and passes for the wrong reason.

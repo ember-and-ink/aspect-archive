@@ -1492,6 +1492,127 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/lorebook-vault": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every lorebook in the vault, with its versions */
+        get: operations["list_vault_api_v1_lorebook_vault_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/lorebook-vault/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Read a lorebook file and say what it holds */
+        post: operations["preview_upload_api_v1_lorebook_vault_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/lorebook-vault/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Store a lorebook file, as a preview's plan says */
+        post: operations["import_upload_api_v1_lorebook_vault_import_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/lorebook-vault/files/{file_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** An uploaded lorebook file, byte for byte */
+        get: operations["download_file_api_v1_lorebook_vault_files__file_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/lorebook-vault/lineages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start an empty lorebook */
+        post: operations["create_lineage_api_v1_lorebook_vault_lineages_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/lorebook-vault/lineages/{lineage_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a lorebook and its stored versions */
+        delete: operations["delete_lineage_api_v1_lorebook_vault_lineages__lineage_id__delete"];
+        options?: never;
+        head?: never;
+        /** Rename, reorder, or mark a fork */
+        patch: operations["patch_lineage_api_v1_lorebook_vault_lineages__lineage_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/lorebook-vault/lineages/{lineage_id}/members/{member}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Move a version or card lorebook into this lorebook, as its newest member */
+        put: operations["put_member_api_v1_lorebook_vault_lineages__lineage_id__members__member__put"];
+        post?: never;
+        /** Take a member out: a version is deleted (its file binned once unused), a card lorebook let go */
+        delete: operations["delete_member_api_v1_lorebook_vault_lineages__lineage_id__members__member__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/datacat/health": {
         parameters: {
             query?: never;
@@ -1910,6 +2031,34 @@ export interface components {
              * @description Free text for `extensions.fork.note`. Only meaningful with `fork_of`.
              */
             note?: string | null;
+        };
+        /** Body_import_upload_api_v1_lorebook_vault_import_post */
+        Body_import_upload_api_v1_lorebook_vault_import_post: {
+            /**
+             * File
+             * Format: binary
+             * @description The same file the preview read.
+             */
+            file: string;
+            /**
+             * Plan
+             * @description JSON: one `VaultSlotPlanIn` per slot the preview returned, in order.
+             */
+            plan: string;
+            /**
+             * File Modified
+             * @description The file's `lastModified`, in ms since the epoch.
+             */
+            file_modified?: string | null;
+        };
+        /** Body_preview_upload_api_v1_lorebook_vault_preview_post */
+        Body_preview_upload_api_v1_lorebook_vault_preview_post: {
+            /**
+             * File
+             * Format: binary
+             * @description A SillyTavern World Info export (.json).
+             */
+            file: string;
         };
         /** Body_put_character_avatar_api_v1_characters__card_id__avatar_put */
         Body_put_character_avatar_api_v1_characters__card_id__avatar_put: {
@@ -4007,6 +4156,280 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /**
+         * VaultCardMatchOut
+         * @description Cards in the archive whose lorebook says exactly what a version says
+         *     (`aspect.cards.lore_print`).
+         */
+        VaultCardMatchOut: {
+            /**
+             * Key
+             * @description The card lorebook (`<source>:<id>`) whose run of entries matches, or empty when it is a card's whole book that matches and the card records no lorebook ids.
+             */
+            key: string;
+            /**
+             * Title
+             * @description The card lorebook's title, or the first matching card's name.
+             */
+            title: string;
+            /**
+             * Cards
+             * @description How many cards carry it.
+             */
+            cards: number;
+            /**
+             * Example
+             * @description One of those cards' filenames.
+             */
+            example: string;
+        };
+        /** VaultImportOut */
+        VaultImportOut: {
+            /** File */
+            file: string;
+            /**
+             * Duplicate
+             * @description True when these exact bytes were already in the vault; nothing changed.
+             */
+            duplicate: boolean;
+            /**
+             * Created
+             * @description Versions stored.
+             */
+            created: number;
+            /**
+             * Unchanged
+             * @description Versions not stored because their lineage already holds that content.
+             */
+            unchanged: number;
+            /**
+             * Lineages
+             * @description The lineages the import put something into.
+             */
+            lineages: string[];
+        };
+        /** VaultLineageIn */
+        VaultLineageIn: {
+            /** Name */
+            name: string;
+        };
+        /**
+         * VaultLineageOut
+         * @description A lorebook in the vault: its versions and card lorebooks, oldest first, the
+         *     last being current.
+         */
+        VaultLineageOut: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Created At */
+            created_at: string;
+            /**
+             * Fork Of
+             * @description The root lineage this one was forked from.
+             */
+            fork_of: string | null;
+            /** Members */
+            members: components["schemas"]["VaultMemberOut"][];
+        };
+        /** VaultLineagePatchIn */
+        VaultLineagePatchIn: {
+            /** Name */
+            name?: string | null;
+            /**
+             * Fork Of
+             * @description A lineage id, or null to stop being a fork.
+             */
+            fork_of?: string | null;
+            /**
+             * Members
+             * @description The lineage's members in their new order.
+             */
+            members?: string[] | null;
+        };
+        /**
+         * VaultMemberOut
+         * @description One member of a lineage: a stored version, or a lorebook the cards carry.
+         */
+        VaultMemberOut: {
+            /**
+             * Member
+             * @description `v:<version id>`, or a card lorebook key such as `jai:<id>`.
+             */
+            member: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "version" | "card";
+            /**
+             * Title
+             * @description A version's file name, or the card lorebook's title.
+             */
+            title: string;
+            /**
+             * Entry Count
+             * @description A version's entries; a card lorebook's largest copy.
+             */
+            entry_count: number;
+            /**
+             * Entries Min
+             * @description A card lorebook's smallest copy; equal to entry_count for a version.
+             */
+            entries_min: number;
+            /**
+             * Preview
+             * @description The names of its first few entries.
+             */
+            preview: string[];
+            /**
+             * File
+             * @description The uploaded file it was cut from (`GET .../files/{file}`).
+             * @default
+             */
+            file: string;
+            /**
+             * Filename
+             * @description That file's name when it was uploaded.
+             * @default
+             */
+            filename: string;
+            /**
+             * Origin
+             * @description `current`: the world as uploaded. `original`: the frozen `originalData` that world was edited from -- the book as it was on the card SillyTavern imported it from.
+             */
+            origin?: ("current" | "original") | null;
+            /**
+             * Added At
+             * @default
+             */
+            added_at: string;
+            /**
+             * Fingerprint
+             * @default
+             */
+            fingerprint: string;
+            /**
+             * Source Ref
+             * @description The card lorebook key the file was stamped with, if any.
+             * @default
+             */
+            source_ref: string;
+            /**
+             * Source Title
+             * @default
+             */
+            source_title: string;
+            /**
+             * Same As
+             * @description Card lorebooks that say exactly what this version says.
+             */
+            same_as?: components["schemas"]["VaultCardMatchOut"][];
+            /**
+             * Cards
+             * @description How many cards carry it (0 for a version, or a book no card has now).
+             * @default 0
+             */
+            cards: number;
+            /**
+             * Enabled
+             * @description A card lorebook's download switch.
+             * @default true
+             */
+            enabled: boolean;
+        };
+        /** VaultOut */
+        VaultOut: {
+            /** Lineages */
+            lineages: components["schemas"]["VaultLineageOut"][];
+        };
+        /** VaultPartOut */
+        VaultPartOut: {
+            /**
+             * Origin
+             * @enum {string}
+             */
+            origin: "current" | "original";
+            /** Entry Count */
+            entry_count: number;
+            /** Fingerprint */
+            fingerprint: string;
+            /** Preview */
+            preview: string[];
+            /** Same As */
+            same_as: components["schemas"]["VaultCardMatchOut"][];
+            /**
+             * In Vault
+             * @description The lineage already holding a version that says exactly this.
+             */
+            in_vault: string | null;
+        };
+        /** VaultPreviewOut */
+        VaultPreviewOut: {
+            /**
+             * File
+             * @description The hash the file would be stored under.
+             */
+            file: string;
+            /** Filename */
+            filename: string;
+            /**
+             * Name
+             * @description The world's name: its own `name`, else the filename.
+             */
+            name: string;
+            /**
+             * Format
+             * @enum {string}
+             */
+            format: "st_world" | "v2_book";
+            /**
+             * Edited
+             * @description Whether the world was edited after SillyTavern imported it from a card.
+             */
+            edited: boolean;
+            /** Entry Count */
+            entry_count: number;
+            /**
+             * Duplicate
+             * @description True when these exact bytes are already in the vault.
+             */
+            duplicate: boolean;
+            /** Slots */
+            slots: components["schemas"]["VaultSlotOut"][];
+        };
+        /**
+         * VaultSlotOut
+         * @description One lorebook the uploaded file holds, with its versions oldest first.
+         */
+        VaultSlotOut: {
+            /**
+             * Source Ref
+             * @description The card lorebook key it is stamped with, or matches exactly; empty if none.
+             */
+            source_ref: string;
+            /** Source Title */
+            source_title: string;
+            /** Parts */
+            parts: components["schemas"]["VaultPartOut"][];
+            suggestion: components["schemas"]["VaultSuggestionOut"];
+        };
+        /** VaultSuggestionOut */
+        VaultSuggestionOut: {
+            /**
+             * Target
+             * @description `new`, or the id of the lineage this lorebook most likely belongs to.
+             */
+            target: string;
+            /**
+             * Name
+             * @description The name a new lineage would get.
+             */
+            name: string;
+            /** Reason */
+            reason: string;
         };
     };
     responses: never;
@@ -6108,6 +6531,284 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LorebookToggleOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_vault_api_v1_lorebook_vault_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VaultOut"];
+                };
+            };
+        };
+    };
+    preview_upload_api_v1_lorebook_vault_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_preview_upload_api_v1_lorebook_vault_preview_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VaultPreviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    import_upload_api_v1_lorebook_vault_import_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_import_upload_api_v1_lorebook_vault_import_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VaultImportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    download_file_api_v1_lorebook_vault_files__file_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                file_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_lineage_api_v1_lorebook_vault_lineages_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VaultLineageIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VaultLineageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_lineage_api_v1_lorebook_vault_lineages__lineage_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lineage_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_lineage_api_v1_lorebook_vault_lineages__lineage_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lineage_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VaultLineagePatchIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VaultLineageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_member_api_v1_lorebook_vault_lineages__lineage_id__members__member__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lineage_id: string;
+                member: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VaultLineageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_member_api_v1_lorebook_vault_lineages__lineage_id__members__member__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lineage_id: string;
+                member: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VaultLineageOut"];
                 };
             };
             /** @description Validation Error */

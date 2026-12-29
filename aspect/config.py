@@ -88,6 +88,10 @@ class Settings(BaseSettings):
     # kept in the cards on disk. User data, not a cache -- back it up with the
     # cards. See aspect/state/lorebook_toggles.py.
     disabled_lorebooks_file: Path = ROOT / "data" / "disabled_lorebooks.json"
+    # The lorebook vault: uploaded SillyTavern worlds, kept byte for byte, and
+    # the lineages they are grouped into. User data, not a cache -- back it up
+    # with the cards. See aspect/state/lorebook_vault.py.
+    lorebook_vault_dir: Path = ROOT / "data" / "lorebook_vault"
 
     # Server-side working state, kept beside the archive rather than inside it:
     # `data/` is the one directory that has to be mounted (and backed up), and
