@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiClient, unwrap } from '@/lib/api-client'
 import type { components } from '@/lib/api-schema'
+import { setLineageEnabled } from '@/hooks/use-lorebook-vault'
 
 export type Lorebook = components['schemas']['LorebookOut']
 type LorebookList = components['schemas']['LorebooksOut']
@@ -41,6 +42,7 @@ function useOptimisticList<Vars>(
     },
     onSettled: () => {
       void client.invalidateQueries({ queryKey: KEY })
+      void client.invalidateQueries({ queryKey: ['lorebook-vault'] })
       // Every card detail says which of its entries a download leaves out
       // (`lore_export`), and a switch changes that for any card carrying the
       // book. Marked stale, not refetched: only a detail on screen reloads.
@@ -52,10 +54,18 @@ function useOptimisticList<Vars>(
   })
 }
 
-/** Switch one lorebook on or off for every downloaded card. */
+/**
+ * Switch one lorebook on or off for every downloaded card. A lorebook a vault
+ * lineage holds is switched by its lineage instead, so every copy of the book
+ * goes on or off together (`aspect/api/v1/lorebook_vault.py`).
+ */
 export function useSetLorebookEnabled() {
   return useOptimisticList<{ lorebook: Lorebook; enabled: boolean }>(
     async ({ lorebook, enabled }) => {
+      if (lorebook.lineage_id) {
+        await setLineageEnabled(lorebook.lineage_id, enabled)
+        return
+      }
       await unwrap(
         apiClient.PUT('/api/v1/lorebooks/{source}/{lorebook_id}', {
           params: {
@@ -69,7 +79,10 @@ export function useSetLorebookEnabled() {
     (list, { lorebook, enabled }) => ({
       ...list,
       lorebooks: list.lorebooks.map((row) =>
-        row.key === lorebook.key ? { ...row, enabled } : row,
+        row.key === lorebook.key ||
+        (lorebook.lineage_id && row.lineage_id === lorebook.lineage_id)
+          ? { ...row, enabled }
+          : row,
       ),
       disabled: list.disabled + (enabled ? -1 : 1),
     }),

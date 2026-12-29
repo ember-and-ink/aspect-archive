@@ -175,3 +175,24 @@ real proof that an activated lore entry gets folded straight into the chat syste
 with zero structural markers. See `proxy/sources/prompts/janitor.py`'s comment on trailing content and
 `proxy/state/captures.py`'s comment on why `lore_entries` accumulation from raw prompt text
 isn't attempted.
+
+## `st_worlds/` — real SillyTavern World Info exports
+Three of the 47 worlds Matt exported from his ST install on 2026-12-29, for
+`aspect/cards/st_world.py` and the lorebook vault. Picked for the three shapes that matter:
+
+- `thea_composite.json` — a world ST imported from a card whose book our builder folded from
+  five JanitorAI lorebooks ("Thea — JanitorAI lorebooks"). Unedited; `originalData` carries
+  the card's V2 book with its `jai_sources`, which tile the 33 entries exactly.
+- `creaforial_edited.json` — imported from a card, then edited in ST (one entry deleted).
+  `originalData` still has all 11 entries: ST never updates it (it looks entries up by `uid`;
+  V2 entries carry `id`). Its `originalData.name` ("Creaforial World [Feu]") is not the
+  world's name.
+- `icarus_bare.json` — `{entries}` only, no name, sparse uids 29..51.
+
+Each `*.st_book_entries.json` beside them is the output of **SillyTavern's own**
+`convertWorldInfoToCharacterBook` (`src/endpoints/characters.js`, ST checkout `591f1ebe6`),
+run under node on that file. Ground-truth output: `st_world.convert_entries` must match it
+field for field. On all 47 original files (1,754 entries) the port matched exactly.
+
+Anonymised: every UUID (JanitorAI script ids, entry `extensions.jai.id`) was replaced with a
+stable fake one, before the expected outputs were generated. No file contains a URL.

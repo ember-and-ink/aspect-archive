@@ -61,3 +61,16 @@ def test_a_damaged_filter_flag_raises(tmp_path: Path):
     path.write_text('{"disabled": [], "nsfw_filter": "yes"}')
     with pytest.raises(TogglesError):
         LorebookToggles(path).switches()
+
+
+def test_update_switches_several_keys_in_one_write(tmp_path: Path):
+    store = LorebookToggles(tmp_path / "disabled_lorebooks.json")
+    store.set_enabled("jai:a", False)
+    store.set_enabled("jai:b", False)
+    assert store.update(enable={"jai:a", "jai:b"}, disable={"lineage:lb-1"}) == {"lineage:lb-1"}
+    assert LorebookToggles(store.path).disabled() == {"lineage:lb-1"}
+
+
+def test_update_refuses_a_blank_key(tmp_path: Path):
+    with pytest.raises(TogglesError):
+        LorebookToggles(tmp_path / "disabled_lorebooks.json").update(disable={" "})

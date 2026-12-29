@@ -246,3 +246,94 @@ def test_detail_marks_nsfw_cuts_and_counts_each_entry_once(explicit_client):
     explicit_client.put(NSFW, json={"enabled": True})
     export = explicit_client.get(DETAIL.format("Hayley_33333333.png")).json()["lore_export"]
     assert export == {"lorebooks": [], "cut": [{"index": 1, "reason": "nsfw", "lorebook": None}]}
+
+
+# --- lineage switches (the lorebook vault) ----------------------------------
+
+VAULT = "/api/v1/lorebook-vault"
+
+
+def _lineage(client, name: str, *members: str) -> str:
+    response = client.post(f"{VAULT}/lineages", json={"name": name, "members": list(members)})
+    assert response.status_code == 200, response.text
+    return response.json()["id"]
+
+
+def _row(client, lorebook_id: str) -> dict:
+    return next(r for r in client.get("/api/v1/lorebooks").json()["lorebooks"] if r["id"] == lorebook_id)
+
+
+def test_a_switched_off_lineage_cuts_every_card_lorebook_it_holds(client, archive_dirs):
+    path = archive_dirs["characters"] / "Viola_04c80d79.png"
+    stored = path.read_bytes()
+    lineage = _lineage(client, "Intimacy", f"jai:{INTIMACY}", f"jai:{NORTHLAKE}")
+    assert _row(client, INTIMACY)["lineage_name"] == "Intimacy"
+
+    off = client.put(f"{VAULT}/lineages/{lineage}/enabled", json={"enabled": False})
+    assert off.json()["enabled"] is False
+    # Each card lorebook in it reads as off, though its own switch was never touched.
+    assert not _row(client, INTIMACY)["enabled"]
+    assert not _row(client, NORTHLAKE)["enabled"]
+    assert _row(client, BELLWEATHER)["enabled"]
+
+    response = client.get(PNG.format("Viola_04c80d79.png"))
+    assert response.headers["x-lorebook-entries-removed"] == "8"
+    assert path.read_bytes() == stored
+    # The card detail says the same as the download.
+    cut = client.get("/api/v1/characters/Viola_04c80d79.png").json()["lore_export"]["cut"]
+    assert len(cut) == 8
+
+    # A card lorebook moved into an off lineage is off with it.
+    client.put(f"{VAULT}/lineages/{lineage}/members/jai:{BELLWEATHER}")
+    assert not _row(client, BELLWEATHER)["enabled"]
+
+
+def test_switching_a_lineage_on_brings_back_every_copy_even_ones_switched_off_alone(client):
+    client.put(f"/api/v1/lorebooks/jai/{INTIMACY}", json={"enabled": False})
+    lineage = _lineage(client, "Intimacy", f"jai:{INTIMACY}")
+    client.put(f"{VAULT}/lineages/{lineage}/enabled", json={"enabled": False})
+
+    on = client.put(f"{VAULT}/lineages/{lineage}/enabled", json={"enabled": True})
+    assert on.json()["enabled"] is True
+    assert _row(client, INTIMACY)["enabled"]
+    assert client.get("/api/v1/lorebooks").json()["disabled"] == 0
+
+
+def test_a_fork_keeps_its_own_switch(client):
+    root = _lineage(client, "Northlake", f"jai:{NORTHLAKE}")
+    fork = _lineage(client, "Northlake (Post Hana)", f"jai:{BELLWEATHER}")
+    client.patch(f"{VAULT}/lineages/{fork}", json={"fork_of": root})
+    client.put(f"{VAULT}/lineages/{root}/enabled", json={"enabled": False})
+    assert not _row(client, NORTHLAKE)["enabled"]
+    assert _row(client, BELLWEATHER)["enabled"]
+
+
+def test_deleting_a_lineage_clears_its_switch(client):
+    lineage = _lineage(client, "Intimacy", f"jai:{INTIMACY}")
+    client.put(f"{VAULT}/lineages/{lineage}/enabled", json={"enabled": False})
+    assert client.delete(f"{VAULT}/lineages/{lineage}").status_code == 204
+    assert _row(client, INTIMACY)["enabled"]
+    assert _row(client, INTIMACY)["lineage_id"] is None
+    assert client.get("/api/v1/lorebooks").json()["disabled"] == 0
+
+
+def test_a_damaged_vault_refuses_the_download_once_a_lineage_is_off(client, archive_dirs):
+    lineage = _lineage(client, "Intimacy", f"jai:{INTIMACY}")
+    client.put(f"{VAULT}/lineages/{lineage}/enabled", json={"enabled": False})
+    (archive_dirs["lorebook_vault"] / "library.json").write_text("{nope")
+    assert client.get(PNG.format("Viola_04c80d79.png")).status_code == 500
+
+
+def test_a_damaged_vault_costs_nothing_while_no_lineage_is_off(client, archive_dirs):
+    _lineage(client, "Intimacy", f"jai:{INTIMACY}")
+    (archive_dirs["lorebook_vault"] / "library.json").write_text("{nope")
+    path = archive_dirs["characters"] / "Viola_04c80d79.png"
+    assert client.get(PNG.format("Viola_04c80d79.png")).content == path.read_bytes()
+
+
+def test_a_lineage_counts_each_card_once(client):
+    # Viola carries both books; Retsu carries Northlake only.
+    lineage = client.post(
+        f"{VAULT}/lineages", json={"name": "Two", "members": [f"jai:{INTIMACY}", f"jai:{NORTHLAKE}"]}
+    ).json()
+    assert lineage["cards"] == 2

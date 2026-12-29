@@ -33,6 +33,16 @@ from aspect.cards import edit
 
 logger = logging.getLogger("aspect.state.lorebook_toggles")
 
+# A whole lineage from the lorebook vault (`aspect.state.lorebook_vault`) is
+# switched off under this prefix; the card lorebooks it holds are then off with
+# it. Card keys are "jai:" or "saucepan:", so the two never collide.
+LINEAGE_PREFIX = "lineage:"
+
+
+def lineage_key(lineage_id: str) -> str:
+    return f"{LINEAGE_PREFIX}{lineage_id}"
+
+
 # One key is "<namespace>:<uuid>", ~45 bytes; this is tens of thousands of them.
 MAX_BYTES = 4 * 1024 * 1024
 MAX_KEY_CHARS = 200
@@ -94,6 +104,20 @@ class LorebookToggles:
                 current.discard(key)
             else:
                 current.add(key)
+            self._write(Switches(frozenset(current), stored.nsfw_filter))
+            return frozenset(current)
+
+    def update(
+        self, *, enable: frozenset[str] | set[str] = frozenset(), disable: frozenset[str] | set[str] = frozenset()
+    ) -> frozenset[str]:
+        """Switch several keys at once, in one write: `enable` back on, then
+        `disable` off. Returns the new disabled set."""
+        for key in (*enable, *disable):
+            if not key.strip() or len(key) > MAX_KEY_CHARS:
+                raise TogglesError(f"not a lorebook key: {key!r}")
+        with _lock:
+            stored = self.switches()
+            current = (set(stored.disabled) - set(enable)) | set(disable)
             self._write(Switches(frozenset(current), stored.nsfw_filter))
             return frozenset(current)
 

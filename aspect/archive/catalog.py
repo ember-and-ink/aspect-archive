@@ -44,6 +44,7 @@ from pathlib import Path
 from typing import Any
 
 from aspect.cards import dates
+from aspect.cards import lore_print
 from aspect.cards import lorebook_filter
 from aspect.cards import nsfw_entries
 from aspect.cards import pngtools
@@ -72,12 +73,27 @@ def _string_list(value: Any) -> tuple[str, ...]:
 _PROMPT_FIELDS = ("description", "personality", "scenario", "first_mes", "system_prompt")
 
 
-def _lore_entry_count(data: dict[str, Any]) -> int:
+def _lore_entries(data: dict[str, Any]) -> list[Any]:
     book = data.get("character_book")
-    if not isinstance(book, dict):
-        return 0
-    entries = book.get("entries")
-    return len(entries) if isinstance(entries, list) else 0
+    entries = book.get("entries") if isinstance(book, dict) else None
+    return entries if isinstance(entries, list) else []
+
+
+def _lore_entry_count(data: dict[str, Any]) -> int:
+    return len(_lore_entries(data))
+
+
+def _lore_prints(data: dict[str, Any], refs: tuple[lorebook_filter.LoreRef, ...]) -> tuple[str, tuple[str, ...]]:
+    """The fingerprint of the card's whole book, and of each lorebook's run of it
+    (`aspect.cards.lore_print`): how an uploaded lorebook is recognised as one a
+    card already carries. ("", ()) for a card with no book."""
+    entries = _lore_entries(data)
+    if not entries:
+        return "", ()
+    return (
+        lore_print.fingerprint(entries),
+        tuple(lore_print.fingerprint(entries[r.start : r.start + r.entry_count]) for r in refs),
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -135,6 +151,11 @@ class CardSummary:
     # (`aspect.cards.nsfw_entries`), so the Lorebooks page can say what turning
     # it on would take out without reading every card.
     nsfw_entries: tuple[int, ...] = field(default=(), compare=False, repr=False)
+    # Fingerprints of the card's whole book and of each of `lorebooks`' runs, in
+    # the same order (`aspect.cards.lore_print`), so the lorebook vault can say an
+    # upload is "the book on these cards" without reading them.
+    book_print: str = field(default="", compare=False, repr=False)
+    lore_prints: tuple[str, ...] = field(default=(), compare=False, repr=False)
     description_chars: int = 0
     # Characters across the five fields that make up a card's prompt --
     # description, personality, scenario, first_mes, system_prompt. A count, not
@@ -229,6 +250,8 @@ def summarize_data(data: dict[str, Any], outer: dict[str, Any] | None = None) ->
     fork = fork if isinstance(fork, dict) else {}
 
     card_id = _text(jai.get("id"))
+    refs = lorebook_filter.refs(data)
+    book_print, lore_prints = _lore_prints(data, refs)
     return {
         "card_id": card_id,
         # From the id where there is one, so it matches what the filename was
@@ -254,7 +277,9 @@ def summarize_data(data: dict[str, Any], outer: dict[str, Any] | None = None) ->
         "greeting_count": (1 if _text(data.get("first_mes")) else 0)
         + len(_string_list(data.get("alternate_greetings"))),
         "lore_entry_count": _lore_entry_count(data),
-        "lorebooks": lorebook_filter.refs(data),
+        "lorebooks": refs,
+        "book_print": book_print,
+        "lore_prints": lore_prints,
         "nsfw_entries": nsfw_entries.nsfw_indices(data),
         "description_chars": len(_text(data.get("description"))),
         "prompt_chars": sum(len(_text(data.get(f))) for f in _PROMPT_FIELDS),
